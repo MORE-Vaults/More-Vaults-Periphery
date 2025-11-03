@@ -21,19 +21,10 @@ contract MultiRewardsFacet is IMultiRewardsFacet, BaseFacetInitializer {
     using EnumerableSet for EnumerableSet.AddressSet;
     using EnumerableSet for EnumerableSet.Bytes32Set;
 
-    bytes32 constant MULTI_REWARDS_STAKINGS_ID =
-        keccak256("MULTI_REWARDS_STAKINGS_ID");
+    bytes32 constant MULTI_REWARDS_STAKINGS_ID = keccak256("MULTI_REWARDS_STAKINGS_ID");
 
-    function INITIALIZABLE_STORAGE_SLOT()
-        internal
-        pure
-        override
-        returns (bytes32)
-    {
-        return
-            keccak256(
-                "MoreVaults.storage.initializable.MultiRewardsFacet"
-            );
+    function INITIALIZABLE_STORAGE_SLOT() internal pure override returns (bytes32) {
+        return keccak256("MoreVaults.storage.initializable.MultiRewardsFacet");
     }
 
     /**
@@ -48,35 +39,21 @@ contract MultiRewardsFacet is IMultiRewardsFacet, BaseFacetInitializer {
         return "1.0.0";
     }
 
-    function accountingMultiRewardsFacet()
-        external
-        view
-        returns (uint256 sum, bool isPositive)
-    {
-        MoreVaultsLib.MoreVaultsStorage storage ds = MoreVaultsLib
-            .moreVaultsStorage();
-        EnumerableSet.AddressSet storage stakings = ds.stakingAddresses[
-            MULTI_REWARDS_STAKINGS_ID
-        ];
+    function accountingMultiRewardsFacet() external view returns (uint256 sum, bool isPositive) {
+        MoreVaultsLib.MoreVaultsStorage storage ds = MoreVaultsLib.moreVaultsStorage();
+        EnumerableSet.AddressSet storage stakings = ds.stakingAddresses[MULTI_REWARDS_STAKINGS_ID];
 
-        for (uint256 i = 0; i < stakings.length(); ) {
+        for (uint256 i = 0; i < stakings.length();) {
             IMultiRewards staking = IMultiRewards(stakings.at(i));
             address[] memory rewardTokens = staking.getRewardTokens();
-            for (uint256 j = 0; j < rewardTokens.length; ) {
+            for (uint256 j = 0; j < rewardTokens.length;) {
                 if (!ds.isAssetAvailable[rewardTokens[j]]) {
                     ++j;
                     continue;
                 }
-                uint256 balance = staking.earned(
-                    address(this),
-                    rewardTokens[j]
-                );
+                uint256 balance = staking.earned(address(this), rewardTokens[j]);
 
-                sum += MoreVaultsLib.convertToUnderlying(
-                    rewardTokens[j],
-                    balance,
-                    Math.Rounding.Floor
-                );
+                sum += MoreVaultsLib.convertToUnderlying(rewardTokens[j], balance, Math.Rounding.Floor);
                 unchecked {
                     ++j;
                 }
@@ -89,31 +66,23 @@ contract MultiRewardsFacet is IMultiRewardsFacet, BaseFacetInitializer {
     }
 
     function initialize(bytes calldata data) external initializerFacet {
-        MoreVaultsLib.MoreVaultsStorage storage ds = MoreVaultsLib
-            .moreVaultsStorage();
+        MoreVaultsLib.MoreVaultsStorage storage ds = MoreVaultsLib.moreVaultsStorage();
         ds.supportedInterfaces[type(IMultiRewardsFacet).interfaceId] = true;
         bytes32 facetSelector = abi.decode(data, (bytes32));
         ds.facetsForAccounting.push(facetSelector);
-        ds.vaultExternalAssets[MoreVaultsLib.TokenType.StakingToken].add(
-            MULTI_REWARDS_STAKINGS_ID
-        );
+        ds.vaultExternalAssets[MoreVaultsLib.TokenType.StakingToken].add(MULTI_REWARDS_STAKINGS_ID);
     }
 
     function onFacetRemoval(bool isReplacing) external {
-        MoreVaultsLib.MoreVaultsStorage storage ds = MoreVaultsLib
-            .moreVaultsStorage();
+        MoreVaultsLib.MoreVaultsStorage storage ds = MoreVaultsLib.moreVaultsStorage();
         ds.supportedInterfaces[type(IMultiRewardsFacet).interfaceId] = false;
 
         MoreVaultsLib.removeFromFacetsForAccounting(
-            ds,
-            IMultiRewardsFacet.accountingMultiRewardsFacet.selector,
-            isReplacing
+            ds, IMultiRewardsFacet.accountingMultiRewardsFacet.selector, isReplacing
         );
 
         if (!isReplacing) {
-            ds.vaultExternalAssets[MoreVaultsLib.TokenType.StakingToken].remove(
-                MULTI_REWARDS_STAKINGS_ID
-            );
+            ds.vaultExternalAssets[MoreVaultsLib.TokenType.StakingToken].remove(MULTI_REWARDS_STAKINGS_ID);
         }
     }
 
@@ -126,10 +95,9 @@ contract MultiRewardsFacet is IMultiRewardsFacet, BaseFacetInitializer {
         IMultiRewards _staking = IMultiRewards(staking);
         address[] memory rewardTokens = _staking.getRewardTokens();
 
-        MoreVaultsLib.MoreVaultsStorage storage ds = MoreVaultsLib
-            .moreVaultsStorage();
+        MoreVaultsLib.MoreVaultsStorage storage ds = MoreVaultsLib.moreVaultsStorage();
         if (!ds.stakingAddresses[MULTI_REWARDS_STAKINGS_ID].contains(staking)) {
-            for (uint256 i; i < rewardTokens.length; ) {
+            for (uint256 i; i < rewardTokens.length;) {
                 MoreVaultsLib.validateAssetAvailable(rewardTokens[i]);
                 unchecked {
                     ++i;
@@ -139,10 +107,8 @@ contract MultiRewardsFacet is IMultiRewardsFacet, BaseFacetInitializer {
         IERC20 stakingToken = _staking.stakingToken();
         stakingToken.forceApprove(staking, amount);
         // we have to save dust for lock checks in `beforeAccounting` of CurveFacet
-        if (
-            10e5 >= stakingToken.balanceOf(address(this)) - amount &&
-            ds.isNecessaryToCheckLock[address(stakingToken)]
-        ) {
+        if (10e5 >= stakingToken.balanceOf(address(this)) - amount && ds.isNecessaryToCheckLock[address(stakingToken)])
+        {
             amount -= 10e5;
         }
         _staking.stake(amount);
@@ -161,8 +127,7 @@ contract MultiRewardsFacet is IMultiRewardsFacet, BaseFacetInitializer {
         IMultiRewards(staking).withdraw(amount);
 
         IERC20 stakingToken = IMultiRewards(staking).stakingToken();
-        MoreVaultsLib.MoreVaultsStorage storage ds = MoreVaultsLib
-            .moreVaultsStorage();
+        MoreVaultsLib.MoreVaultsStorage storage ds = MoreVaultsLib.moreVaultsStorage();
         ds.lockedTokens[address(stakingToken)] -= amount;
     }
 
@@ -176,8 +141,7 @@ contract MultiRewardsFacet is IMultiRewardsFacet, BaseFacetInitializer {
         _staking.getReward();
 
         if (_staking.balanceOf(address(this)) == 0) {
-            MoreVaultsLib.MoreVaultsStorage storage ds = MoreVaultsLib
-                .moreVaultsStorage();
+            MoreVaultsLib.MoreVaultsStorage storage ds = MoreVaultsLib.moreVaultsStorage();
             ds.stakingAddresses[MULTI_REWARDS_STAKINGS_ID].remove(staking);
         }
     }

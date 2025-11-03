@@ -22,8 +22,7 @@ contract UniswapV3FacetTest is Test {
     address public registry = address(7);
 
     // Storage slot for AccessControlStorage struct
-    bytes32 constant ACCESS_CONTROL_STORAGE_POSITION =
-        AccessControlLib.ACCESS_CONTROL_STORAGE_POSITION;
+    bytes32 constant ACCESS_CONTROL_STORAGE_POSITION = AccessControlLib.ACCESS_CONTROL_STORAGE_POSITION;
 
     // Mock data
     bytes public path;
@@ -41,9 +40,7 @@ contract UniswapV3FacetTest is Test {
 
         // Set curator role
         vm.store(
-            address(facet),
-            bytes32(uint256(ACCESS_CONTROL_STORAGE_POSITION) + 0),
-            bytes32(uint256(uint160(curator)))
+            address(facet), bytes32(uint256(ACCESS_CONTROL_STORAGE_POSITION) + 0), bytes32(uint256(uint160(curator)))
         );
 
         // Set initial values using helper library
@@ -60,191 +57,130 @@ contract UniswapV3FacetTest is Test {
         deadline = block.timestamp + 1 hours;
 
         // Mock token approvals
-        vm.mockCall(
-            token1,
-            abi.encodeWithSelector(IERC20.approve.selector),
-            abi.encode(true)
-        );
+        vm.mockCall(token1, abi.encodeWithSelector(IERC20.approve.selector), abi.encode(true));
 
         vm.mockCall(
-            registry,
-            abi.encodeWithSelector(
-                IMoreVaultsRegistry.isWhitelisted.selector,
-                router
-            ),
-            abi.encode(true)
+            registry, abi.encodeWithSelector(IMoreVaultsRegistry.isWhitelisted.selector, router), abi.encode(true)
         );
     }
 
     function test_facetName_ShouldReturnCorrectName() public view {
-        assertEq(
-            facet.facetName(),
-            "UniswapV3Facet",
-            "Facet name should be correct"
-        );
+        assertEq(facet.facetName(), "UniswapV3Facet", "Facet name should be correct");
     }
 
     function test_initialize_ShouldSetSupportedInterfaces() public {
         UniswapV3Facet(facet).initialize("");
         assertEq(
-            MoreVaultsStorageHelper.getSupportedInterface(
-                address(facet),
-                type(IUniswapV3Facet).interfaceId
-            ),
+            MoreVaultsStorageHelper.getSupportedInterface(address(facet), type(IUniswapV3Facet).interfaceId),
             true,
             "Supported interfaces should be set"
         );
     }
 
-    function test_allNonViewFunctions_ShouldRevertWhenCalledByNonDiamond()
-        public
-    {
+    function test_allNonViewFunctions_ShouldRevertWhenCalledByNonDiamond() public {
         vm.startPrank(unauthorized);
 
-        ISwapRouter.ExactInputSingleParams
-            memory exactInputSingleParams = ISwapRouter.ExactInputSingleParams({
-                tokenIn: token1,
-                tokenOut: token2,
-                fee: fee,
-                recipient: recipient,
-                deadline: deadline,
-                amountIn: amountIn,
-                amountOutMinimum: amountOutMin,
-                sqrtPriceLimitX96: sqrtPriceLimitX96
-            });
+        ISwapRouter.ExactInputSingleParams memory exactInputSingleParams = ISwapRouter.ExactInputSingleParams({
+            tokenIn: token1,
+            tokenOut: token2,
+            fee: fee,
+            recipient: recipient,
+            deadline: deadline,
+            amountIn: amountIn,
+            amountOutMinimum: amountOutMin,
+            sqrtPriceLimitX96: sqrtPriceLimitX96
+        });
 
-        ISwapRouter.ExactInputParams memory exactInputParams = ISwapRouter
-            .ExactInputParams({
-                path: path,
-                recipient: recipient,
-                deadline: deadline,
-                amountIn: amountIn,
-                amountOutMinimum: amountOutMin
-            });
+        ISwapRouter.ExactInputParams memory exactInputParams = ISwapRouter.ExactInputParams({
+            path: path,
+            recipient: recipient,
+            deadline: deadline,
+            amountIn: amountIn,
+            amountOutMinimum: amountOutMin
+        });
 
-        ISwapRouter.ExactOutputSingleParams
-            memory exactOutputSingleParams = ISwapRouter
-                .ExactOutputSingleParams({
-                    tokenIn: token1,
-                    tokenOut: token2,
-                    fee: fee,
-                    recipient: recipient,
-                    deadline: deadline,
-                    amountOut: amountOut,
-                    amountInMaximum: amountInMax,
-                    sqrtPriceLimitX96: sqrtPriceLimitX96
-                });
+        ISwapRouter.ExactOutputSingleParams memory exactOutputSingleParams = ISwapRouter.ExactOutputSingleParams({
+            tokenIn: token1,
+            tokenOut: token2,
+            fee: fee,
+            recipient: recipient,
+            deadline: deadline,
+            amountOut: amountOut,
+            amountInMaximum: amountInMax,
+            sqrtPriceLimitX96: sqrtPriceLimitX96
+        });
 
-        ISwapRouter.ExactOutputParams memory exactOutputParams = ISwapRouter
-            .ExactOutputParams({
-                path: path,
-                recipient: recipient,
-                deadline: deadline,
-                amountOut: amountOut,
-                amountInMaximum: amountInMax
-            });
+        ISwapRouter.ExactOutputParams memory exactOutputParams = ISwapRouter.ExactOutputParams({
+            path: path,
+            recipient: recipient,
+            deadline: deadline,
+            amountOut: amountOut,
+            amountInMaximum: amountInMax
+        });
 
         vm.expectRevert(AccessControlLib.UnauthorizedAccess.selector);
         UniswapV3Facet(facet).exactInputSingle(router, exactInputSingleParams);
         vm.expectRevert(AccessControlLib.UnauthorizedAccess.selector);
         UniswapV3Facet(facet).exactInput(router, exactInputParams);
         vm.expectRevert(AccessControlLib.UnauthorizedAccess.selector);
-        UniswapV3Facet(facet).exactOutputSingle(
-            router,
-            exactOutputSingleParams
-        );
+        UniswapV3Facet(facet).exactOutputSingle(router, exactOutputSingleParams);
         vm.expectRevert(AccessControlLib.UnauthorizedAccess.selector);
         UniswapV3Facet(facet).exactOutput(router, exactOutputParams);
 
         vm.stopPrank();
     }
 
-    function test_allNonViewFunctions_ShouldRevertWhenCalledByNonWhitelistedRouter()
-        public
-    {
+    function test_allNonViewFunctions_ShouldRevertWhenCalledByNonWhitelistedRouter() public {
         vm.startPrank(address(facet));
 
-        ISwapRouter.ExactInputSingleParams
-            memory exactInputSingleParams = ISwapRouter.ExactInputSingleParams({
-                tokenIn: token1,
-                tokenOut: token2,
-                fee: fee,
-                recipient: recipient,
-                deadline: deadline,
-                amountIn: amountIn,
-                amountOutMinimum: amountOutMin,
-                sqrtPriceLimitX96: sqrtPriceLimitX96
-            });
+        ISwapRouter.ExactInputSingleParams memory exactInputSingleParams = ISwapRouter.ExactInputSingleParams({
+            tokenIn: token1,
+            tokenOut: token2,
+            fee: fee,
+            recipient: recipient,
+            deadline: deadline,
+            amountIn: amountIn,
+            amountOutMinimum: amountOutMin,
+            sqrtPriceLimitX96: sqrtPriceLimitX96
+        });
 
-        ISwapRouter.ExactInputParams memory exactInputParams = ISwapRouter
-            .ExactInputParams({
-                path: path,
-                recipient: recipient,
-                deadline: deadline,
-                amountIn: amountIn,
-                amountOutMinimum: amountOutMin
-            });
+        ISwapRouter.ExactInputParams memory exactInputParams = ISwapRouter.ExactInputParams({
+            path: path,
+            recipient: recipient,
+            deadline: deadline,
+            amountIn: amountIn,
+            amountOutMinimum: amountOutMin
+        });
 
-        ISwapRouter.ExactOutputSingleParams
-            memory exactOutputSingleParams = ISwapRouter
-                .ExactOutputSingleParams({
-                    tokenIn: token1,
-                    tokenOut: token2,
-                    fee: fee,
-                    recipient: recipient,
-                    deadline: deadline,
-                    amountOut: amountOut,
-                    amountInMaximum: amountInMax,
-                    sqrtPriceLimitX96: sqrtPriceLimitX96
-                });
+        ISwapRouter.ExactOutputSingleParams memory exactOutputSingleParams = ISwapRouter.ExactOutputSingleParams({
+            tokenIn: token1,
+            tokenOut: token2,
+            fee: fee,
+            recipient: recipient,
+            deadline: deadline,
+            amountOut: amountOut,
+            amountInMaximum: amountInMax,
+            sqrtPriceLimitX96: sqrtPriceLimitX96
+        });
 
-        ISwapRouter.ExactOutputParams memory exactOutputParams = ISwapRouter
-            .ExactOutputParams({
-                path: path,
-                recipient: recipient,
-                deadline: deadline,
-                amountOut: amountOut,
-                amountInMaximum: amountInMax
-            });
+        ISwapRouter.ExactOutputParams memory exactOutputParams = ISwapRouter.ExactOutputParams({
+            path: path,
+            recipient: recipient,
+            deadline: deadline,
+            amountOut: amountOut,
+            amountInMaximum: amountInMax
+        });
 
         vm.mockCall(
-            registry,
-            abi.encodeWithSelector(
-                IMoreVaultsRegistry.isWhitelisted.selector,
-                router
-            ),
-            abi.encode(false)
+            registry, abi.encodeWithSelector(IMoreVaultsRegistry.isWhitelisted.selector, router), abi.encode(false)
         );
-        vm.expectRevert(
-            abi.encodeWithSelector(
-                MoreVaultsLib.UnsupportedProtocol.selector,
-                router
-            )
-        );
+        vm.expectRevert(abi.encodeWithSelector(MoreVaultsLib.UnsupportedProtocol.selector, router));
         UniswapV3Facet(facet).exactInputSingle(router, exactInputSingleParams);
-        vm.expectRevert(
-            abi.encodeWithSelector(
-                MoreVaultsLib.UnsupportedProtocol.selector,
-                router
-            )
-        );
+        vm.expectRevert(abi.encodeWithSelector(MoreVaultsLib.UnsupportedProtocol.selector, router));
         UniswapV3Facet(facet).exactInput(router, exactInputParams);
-        vm.expectRevert(
-            abi.encodeWithSelector(
-                MoreVaultsLib.UnsupportedProtocol.selector,
-                router
-            )
-        );
-        UniswapV3Facet(facet).exactOutputSingle(
-            router,
-            exactOutputSingleParams
-        );
-        vm.expectRevert(
-            abi.encodeWithSelector(
-                MoreVaultsLib.UnsupportedProtocol.selector,
-                router
-            )
-        );
+        vm.expectRevert(abi.encodeWithSelector(MoreVaultsLib.UnsupportedProtocol.selector, router));
+        UniswapV3Facet(facet).exactOutputSingle(router, exactOutputSingleParams);
+        vm.expectRevert(abi.encodeWithSelector(MoreVaultsLib.UnsupportedProtocol.selector, router));
         UniswapV3Facet(facet).exactOutput(router, exactOutputParams);
 
         vm.stopPrank();
@@ -254,31 +190,22 @@ contract UniswapV3FacetTest is Test {
         vm.startPrank(address(facet));
 
         // Prepare swap parameters
-        ISwapRouter.ExactOutputSingleParams
-            memory exactOutputSingleParams = ISwapRouter
-                .ExactOutputSingleParams({
-                    tokenIn: token1,
-                    tokenOut: token2,
-                    fee: fee,
-                    recipient: recipient,
-                    deadline: deadline,
-                    amountOut: amountOut,
-                    amountInMaximum: amountInMax,
-                    sqrtPriceLimitX96: sqrtPriceLimitX96
-                });
+        ISwapRouter.ExactOutputSingleParams memory exactOutputSingleParams = ISwapRouter.ExactOutputSingleParams({
+            tokenIn: token1,
+            tokenOut: token2,
+            fee: fee,
+            recipient: recipient,
+            deadline: deadline,
+            amountOut: amountOut,
+            amountInMaximum: amountInMax,
+            sqrtPriceLimitX96: sqrtPriceLimitX96
+        });
 
         // Mock swap contract calls
-        vm.mockCall(
-            router,
-            abi.encodeWithSelector(ISwapRouter.exactOutputSingle.selector),
-            abi.encode(amountOutMin)
-        );
+        vm.mockCall(router, abi.encodeWithSelector(ISwapRouter.exactOutputSingle.selector), abi.encode(amountOutMin));
 
         // Perform swap
-        uint256 amountOutReturned = UniswapV3Facet(facet).exactOutputSingle(
-            router,
-            exactOutputSingleParams
-        );
+        uint256 amountOutReturned = UniswapV3Facet(facet).exactOutputSingle(router, exactOutputSingleParams);
 
         // Verify results
         assertEq(amountOutReturned, amountOutMin);
@@ -290,62 +217,40 @@ contract UniswapV3FacetTest is Test {
         vm.startPrank(address(facet));
 
         // Prepare swap parameters
-        ISwapRouter.ExactOutputSingleParams
-            memory exactOutputSingleParams = ISwapRouter
-                .ExactOutputSingleParams({
-                    tokenIn: address(0),
-                    tokenOut: token2,
-                    fee: fee,
-                    recipient: recipient,
-                    deadline: deadline,
-                    amountOut: amountOut,
-                    amountInMaximum: amountInMax,
-                    sqrtPriceLimitX96: sqrtPriceLimitX96
-                });
+        ISwapRouter.ExactOutputSingleParams memory exactOutputSingleParams = ISwapRouter.ExactOutputSingleParams({
+            tokenIn: address(0),
+            tokenOut: token2,
+            fee: fee,
+            recipient: recipient,
+            deadline: deadline,
+            amountOut: amountOut,
+            amountInMaximum: amountInMax,
+            sqrtPriceLimitX96: sqrtPriceLimitX96
+        });
 
-        vm.expectRevert(
-            abi.encodeWithSelector(
-                MoreVaultsLib.UnsupportedAsset.selector,
-                zeroAddress
-            )
-        );
-        UniswapV3Facet(facet).exactOutputSingle(
-            router,
-            exactOutputSingleParams
-        );
+        vm.expectRevert(abi.encodeWithSelector(MoreVaultsLib.UnsupportedAsset.selector, zeroAddress));
+        UniswapV3Facet(facet).exactOutputSingle(router, exactOutputSingleParams);
 
         vm.stopPrank();
     }
 
-    function test_exactOutputSingle_ShouldRevertWhenInvalidOutputToken()
-        public
-    {
+    function test_exactOutputSingle_ShouldRevertWhenInvalidOutputToken() public {
         vm.startPrank(address(facet));
 
         // Prepare swap parameters
-        ISwapRouter.ExactOutputSingleParams
-            memory exactOutputSingleParams = ISwapRouter
-                .ExactOutputSingleParams({
-                    tokenIn: token1,
-                    tokenOut: address(0),
-                    fee: fee,
-                    recipient: recipient,
-                    deadline: deadline,
-                    amountOut: amountOut,
-                    amountInMaximum: amountInMax,
-                    sqrtPriceLimitX96: sqrtPriceLimitX96
-                });
+        ISwapRouter.ExactOutputSingleParams memory exactOutputSingleParams = ISwapRouter.ExactOutputSingleParams({
+            tokenIn: token1,
+            tokenOut: address(0),
+            fee: fee,
+            recipient: recipient,
+            deadline: deadline,
+            amountOut: amountOut,
+            amountInMaximum: amountInMax,
+            sqrtPriceLimitX96: sqrtPriceLimitX96
+        });
 
-        vm.expectRevert(
-            abi.encodeWithSelector(
-                MoreVaultsLib.UnsupportedAsset.selector,
-                zeroAddress
-            )
-        );
-        UniswapV3Facet(facet).exactOutputSingle(
-            router,
-            exactOutputSingleParams
-        );
+        vm.expectRevert(abi.encodeWithSelector(MoreVaultsLib.UnsupportedAsset.selector, zeroAddress));
+        UniswapV3Facet(facet).exactOutputSingle(router, exactOutputSingleParams);
 
         vm.stopPrank();
     }
@@ -355,27 +260,19 @@ contract UniswapV3FacetTest is Test {
 
         path = abi.encodePacked(token2, fee, token1);
         // Prepare swap parameters
-        ISwapRouter.ExactOutputParams memory exactOutputParams = ISwapRouter
-            .ExactOutputParams({
-                path: path,
-                recipient: recipient,
-                deadline: deadline,
-                amountOut: amountOut,
-                amountInMaximum: amountInMax
-            });
+        ISwapRouter.ExactOutputParams memory exactOutputParams = ISwapRouter.ExactOutputParams({
+            path: path,
+            recipient: recipient,
+            deadline: deadline,
+            amountOut: amountOut,
+            amountInMaximum: amountInMax
+        });
 
         // Mock swap contract calls
-        vm.mockCall(
-            router,
-            abi.encodeWithSelector(ISwapRouter.exactOutput.selector),
-            abi.encode(amountOutMin)
-        );
+        vm.mockCall(router, abi.encodeWithSelector(ISwapRouter.exactOutput.selector), abi.encode(amountOutMin));
 
         // Perform swap
-        uint256 amountOutReturned = UniswapV3Facet(facet).exactOutput(
-            router,
-            exactOutputParams
-        );
+        uint256 amountOutReturned = UniswapV3Facet(facet).exactOutput(router, exactOutputParams);
 
         // Verify results
         assertEq(amountOutReturned, amountOutMin);
@@ -389,21 +286,15 @@ contract UniswapV3FacetTest is Test {
         bytes memory invalidPath = abi.encodePacked(zeroAddress, fee, token2);
 
         // Prepare swap parameters
-        ISwapRouter.ExactOutputParams memory exactOutputParams = ISwapRouter
-            .ExactOutputParams({
-                path: invalidPath,
-                recipient: recipient,
-                deadline: deadline,
-                amountOut: amountOut,
-                amountInMaximum: amountInMax
-            });
+        ISwapRouter.ExactOutputParams memory exactOutputParams = ISwapRouter.ExactOutputParams({
+            path: invalidPath,
+            recipient: recipient,
+            deadline: deadline,
+            amountOut: amountOut,
+            amountInMaximum: amountInMax
+        });
 
-        vm.expectRevert(
-            abi.encodeWithSelector(
-                MoreVaultsLib.UnsupportedAsset.selector,
-                zeroAddress
-            )
-        );
+        vm.expectRevert(abi.encodeWithSelector(MoreVaultsLib.UnsupportedAsset.selector, zeroAddress));
         UniswapV3Facet(facet).exactOutput(router, exactOutputParams);
 
         vm.stopPrank();
@@ -415,21 +306,15 @@ contract UniswapV3FacetTest is Test {
         bytes memory invalidPath = abi.encodePacked(zeroAddress, fee, token2);
 
         // Prepare swap parameters
-        ISwapRouter.ExactOutputParams memory exactOutputParams = ISwapRouter
-            .ExactOutputParams({
-                path: invalidPath,
-                recipient: recipient,
-                deadline: deadline,
-                amountOut: amountOut,
-                amountInMaximum: amountInMax
-            });
+        ISwapRouter.ExactOutputParams memory exactOutputParams = ISwapRouter.ExactOutputParams({
+            path: invalidPath,
+            recipient: recipient,
+            deadline: deadline,
+            amountOut: amountOut,
+            amountInMaximum: amountInMax
+        });
 
-        vm.expectRevert(
-            abi.encodeWithSelector(
-                MoreVaultsLib.UnsupportedAsset.selector,
-                zeroAddress
-            )
-        );
+        vm.expectRevert(abi.encodeWithSelector(MoreVaultsLib.UnsupportedAsset.selector, zeroAddress));
         UniswapV3Facet(facet).exactOutput(router, exactOutputParams);
 
         vm.stopPrank();
@@ -439,30 +324,22 @@ contract UniswapV3FacetTest is Test {
         vm.startPrank(address(facet));
 
         // Prepare swap parameters
-        ISwapRouter.ExactInputSingleParams
-            memory exactInputSingleParams = ISwapRouter.ExactInputSingleParams({
-                tokenIn: token1,
-                tokenOut: token2,
-                fee: fee,
-                recipient: recipient,
-                deadline: deadline,
-                amountIn: amountIn,
-                amountOutMinimum: amountOutMin,
-                sqrtPriceLimitX96: sqrtPriceLimitX96
-            });
+        ISwapRouter.ExactInputSingleParams memory exactInputSingleParams = ISwapRouter.ExactInputSingleParams({
+            tokenIn: token1,
+            tokenOut: token2,
+            fee: fee,
+            recipient: recipient,
+            deadline: deadline,
+            amountIn: amountIn,
+            amountOutMinimum: amountOutMin,
+            sqrtPriceLimitX96: sqrtPriceLimitX96
+        });
 
         // Mock swap contract calls
-        vm.mockCall(
-            router,
-            abi.encodeWithSelector(ISwapRouter.exactInputSingle.selector),
-            abi.encode(amountOutMin)
-        );
+        vm.mockCall(router, abi.encodeWithSelector(ISwapRouter.exactInputSingle.selector), abi.encode(amountOutMin));
 
         // Perform swap
-        uint256 amountOutReturned = UniswapV3Facet(facet).exactInputSingle(
-            router,
-            exactInputSingleParams
-        );
+        uint256 amountOutReturned = UniswapV3Facet(facet).exactInputSingle(router, exactInputSingleParams);
 
         // Verify results
         assertEq(amountOutReturned, amountOutMin);
@@ -474,24 +351,18 @@ contract UniswapV3FacetTest is Test {
         vm.startPrank(address(facet));
 
         // Prepare swap parameters
-        ISwapRouter.ExactInputSingleParams
-            memory exactInputSingleParams = ISwapRouter.ExactInputSingleParams({
-                tokenIn: address(0),
-                tokenOut: token2,
-                fee: fee,
-                recipient: recipient,
-                deadline: deadline,
-                amountIn: amountIn,
-                amountOutMinimum: amountOutMin,
-                sqrtPriceLimitX96: sqrtPriceLimitX96
-            });
+        ISwapRouter.ExactInputSingleParams memory exactInputSingleParams = ISwapRouter.ExactInputSingleParams({
+            tokenIn: address(0),
+            tokenOut: token2,
+            fee: fee,
+            recipient: recipient,
+            deadline: deadline,
+            amountIn: amountIn,
+            amountOutMinimum: amountOutMin,
+            sqrtPriceLimitX96: sqrtPriceLimitX96
+        });
 
-        vm.expectRevert(
-            abi.encodeWithSelector(
-                MoreVaultsLib.UnsupportedAsset.selector,
-                zeroAddress
-            )
-        );
+        vm.expectRevert(abi.encodeWithSelector(MoreVaultsLib.UnsupportedAsset.selector, zeroAddress));
         UniswapV3Facet(facet).exactInputSingle(router, exactInputSingleParams);
 
         vm.stopPrank();
@@ -501,24 +372,18 @@ contract UniswapV3FacetTest is Test {
         vm.startPrank(address(facet));
 
         // Prepare swap parameters
-        ISwapRouter.ExactInputSingleParams
-            memory exactInputSingleParams = ISwapRouter.ExactInputSingleParams({
-                tokenIn: token1,
-                tokenOut: address(0),
-                fee: fee,
-                recipient: recipient,
-                deadline: deadline,
-                amountIn: amountIn,
-                amountOutMinimum: amountOutMin,
-                sqrtPriceLimitX96: sqrtPriceLimitX96
-            });
+        ISwapRouter.ExactInputSingleParams memory exactInputSingleParams = ISwapRouter.ExactInputSingleParams({
+            tokenIn: token1,
+            tokenOut: address(0),
+            fee: fee,
+            recipient: recipient,
+            deadline: deadline,
+            amountIn: amountIn,
+            amountOutMinimum: amountOutMin,
+            sqrtPriceLimitX96: sqrtPriceLimitX96
+        });
 
-        vm.expectRevert(
-            abi.encodeWithSelector(
-                MoreVaultsLib.UnsupportedAsset.selector,
-                zeroAddress
-            )
-        );
+        vm.expectRevert(abi.encodeWithSelector(MoreVaultsLib.UnsupportedAsset.selector, zeroAddress));
         UniswapV3Facet(facet).exactInputSingle(router, exactInputSingleParams);
 
         vm.stopPrank();
@@ -528,27 +393,19 @@ contract UniswapV3FacetTest is Test {
         vm.startPrank(address(facet));
 
         // Prepare swap parameters
-        ISwapRouter.ExactInputParams memory exactInputParams = ISwapRouter
-            .ExactInputParams({
-                path: path,
-                recipient: recipient,
-                deadline: deadline,
-                amountIn: amountIn,
-                amountOutMinimum: amountOutMin
-            });
+        ISwapRouter.ExactInputParams memory exactInputParams = ISwapRouter.ExactInputParams({
+            path: path,
+            recipient: recipient,
+            deadline: deadline,
+            amountIn: amountIn,
+            amountOutMinimum: amountOutMin
+        });
 
         // Mock swap contract calls
-        vm.mockCall(
-            router,
-            abi.encodeWithSelector(ISwapRouter.exactInput.selector),
-            abi.encode(amountOutMin)
-        );
+        vm.mockCall(router, abi.encodeWithSelector(ISwapRouter.exactInput.selector), abi.encode(amountOutMin));
 
         // Perform swap
-        uint256 amountOutReturned = UniswapV3Facet(facet).exactInput(
-            router,
-            exactInputParams
-        );
+        uint256 amountOutReturned = UniswapV3Facet(facet).exactInput(router, exactInputParams);
 
         // Verify results
         assertEq(amountOutReturned, amountOutMin);
@@ -562,21 +419,15 @@ contract UniswapV3FacetTest is Test {
         bytes memory invalidPath = abi.encodePacked(zeroAddress, fee, token2);
 
         // Prepare swap parameters
-        ISwapRouter.ExactInputParams memory exactInputParams = ISwapRouter
-            .ExactInputParams({
-                path: invalidPath,
-                recipient: recipient,
-                deadline: deadline,
-                amountIn: amountIn,
-                amountOutMinimum: amountOutMin
-            });
+        ISwapRouter.ExactInputParams memory exactInputParams = ISwapRouter.ExactInputParams({
+            path: invalidPath,
+            recipient: recipient,
+            deadline: deadline,
+            amountIn: amountIn,
+            amountOutMinimum: amountOutMin
+        });
 
-        vm.expectRevert(
-            abi.encodeWithSelector(
-                MoreVaultsLib.UnsupportedAsset.selector,
-                zeroAddress
-            )
-        );
+        vm.expectRevert(abi.encodeWithSelector(MoreVaultsLib.UnsupportedAsset.selector, zeroAddress));
         UniswapV3Facet(facet).exactInput(router, exactInputParams);
 
         vm.stopPrank();
@@ -588,21 +439,15 @@ contract UniswapV3FacetTest is Test {
         bytes memory invalidPath = abi.encodePacked(zeroAddress, fee, token2);
 
         // Prepare swap parameters
-        ISwapRouter.ExactInputParams memory exactInputParams = ISwapRouter
-            .ExactInputParams({
-                path: invalidPath,
-                recipient: recipient,
-                deadline: deadline,
-                amountIn: amountIn,
-                amountOutMinimum: amountOutMin
-            });
+        ISwapRouter.ExactInputParams memory exactInputParams = ISwapRouter.ExactInputParams({
+            path: invalidPath,
+            recipient: recipient,
+            deadline: deadline,
+            amountIn: amountIn,
+            amountOutMinimum: amountOutMin
+        });
 
-        vm.expectRevert(
-            abi.encodeWithSelector(
-                MoreVaultsLib.UnsupportedAsset.selector,
-                zeroAddress
-            )
-        );
+        vm.expectRevert(abi.encodeWithSelector(MoreVaultsLib.UnsupportedAsset.selector, zeroAddress));
         UniswapV3Facet(facet).exactInput(router, exactInputParams);
 
         vm.stopPrank();

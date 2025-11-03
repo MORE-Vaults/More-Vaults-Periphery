@@ -58,19 +58,13 @@ contract AaveV3FacetTest is Test {
         providers[0] = poolAddressesProvider;
         vm.mockCall(
             registry,
-            abi.encodeWithSelector(
-                IPoolAddressesProviderRegistry
-                    .getAddressesProvidersList
-                    .selector
-            ),
+            abi.encodeWithSelector(IPoolAddressesProviderRegistry.getAddressesProvidersList.selector),
             abi.encode(providers)
         );
 
         // Mock pool addresses provider to return supported pool
         vm.mockCall(
-            poolAddressesProvider,
-            abi.encodeWithSelector(IPoolAddressesProvider.getPool.selector),
-            abi.encode(pool)
+            poolAddressesProvider, abi.encodeWithSelector(IPoolAddressesProvider.getPool.selector), abi.encode(pool)
         );
 
         // Mock pool reserve data
@@ -78,61 +72,30 @@ contract AaveV3FacetTest is Test {
         reserveData.aTokenAddress = mToken1;
         reserveData.stableDebtTokenAddress = debtToken1;
         reserveData.variableDebtTokenAddress = debtToken2;
-        vm.mockCall(
-            pool,
-            abi.encodeWithSelector(IPool.getReserveData.selector, token1),
-            abi.encode(reserveData)
-        );
+        vm.mockCall(pool, abi.encodeWithSelector(IPool.getReserveData.selector, token1), abi.encode(reserveData));
 
         // Mock token decimals
-        vm.mockCall(
-            token1,
-            abi.encodeWithSelector(IERC20Metadata.decimals.selector),
-            abi.encode(18)
-        );
-        vm.mockCall(
-            token2,
-            abi.encodeWithSelector(IERC20Metadata.decimals.selector),
-            abi.encode(8)
-        );
+        vm.mockCall(token1, abi.encodeWithSelector(IERC20Metadata.decimals.selector), abi.encode(18));
+        vm.mockCall(token2, abi.encodeWithSelector(IERC20Metadata.decimals.selector), abi.encode(8));
 
         // Mock oracle and prices
+        vm.mockCall(registry, abi.encodeWithSelector(IMoreVaultsRegistry.oracle.selector), abi.encode(oracle));
         vm.mockCall(
-            registry,
-            abi.encodeWithSelector(IMoreVaultsRegistry.oracle.selector),
-            abi.encode(oracle)
-        );
-        vm.mockCall(
-            registry,
-            abi.encodeWithSelector(
-                IMoreVaultsRegistry.getDenominationAsset.selector
-            ),
-            abi.encode(token1)
+            registry, abi.encodeWithSelector(IMoreVaultsRegistry.getDenominationAsset.selector), abi.encode(token1)
         );
 
         vm.mockCall(
-            registry,
-            abi.encodeWithSelector(
-                IMoreVaultsRegistry.isWhitelisted.selector,
-                pool
-            ),
-            abi.encode(true)
+            registry, abi.encodeWithSelector(IMoreVaultsRegistry.isWhitelisted.selector, pool), abi.encode(true)
         );
     }
 
     function test_facetName_ShouldReturnCorrectName() public view {
-        assertEq(
-            AaveV3Facet(facet).facetName(),
-            "AaveV3Facet",
-            "Should return correct facet name"
-        );
+        assertEq(AaveV3Facet(facet).facetName(), "AaveV3Facet", "Should return correct facet name");
     }
 
     function test_initialize_ShouldRevertWhenAlreadyInitialized() public {
         // First initialization
-        bytes32 facetSelector = keccak256(
-            abi.encodePacked("accountingAaveV3Facet()")
-        );
+        bytes32 facetSelector = keccak256(abi.encodePacked("accountingAaveV3Facet()"));
         assembly {
             facetSelector := shl(224, facetSelector)
         }
@@ -147,18 +110,10 @@ contract AaveV3FacetTest is Test {
         // First initialization
         AaveV3Facet(facet).initialize(abi.encode(facet));
 
-        assertEq(
-            MoreVaultsStorageHelper.getSupportedInterface(
-                facet,
-                type(IAaveV3Facet).interfaceId
-            ),
-            true
-        );
+        assertEq(MoreVaultsStorageHelper.getSupportedInterface(facet, type(IAaveV3Facet).interfaceId), true);
     }
 
-    function test_allNonViewFunctions_ShouldRevertWhenCalledByNonDiamond()
-        public
-    {
+    function test_allNonViewFunctions_ShouldRevertWhenCalledByNonDiamond() public {
         vm.startPrank(user);
         vm.expectRevert(AccessControlLib.UnauthorizedAccess.selector);
         AaveV3Facet(facet).supply(pool, token1, 1e18, 0);
@@ -171,11 +126,7 @@ contract AaveV3FacetTest is Test {
         vm.expectRevert(AccessControlLib.UnauthorizedAccess.selector);
         AaveV3Facet(facet).swapBorrowRateMode(pool, token1, 1);
         vm.expectRevert(AccessControlLib.UnauthorizedAccess.selector);
-        AaveV3Facet(facet).rebalanceStableBorrowRate(
-            pool,
-            token1,
-            address(this)
-        );
+        AaveV3Facet(facet).rebalanceStableBorrowRate(pool, token1, address(this));
         vm.expectRevert(AccessControlLib.UnauthorizedAccess.selector);
         AaveV3Facet(facet).setUserUseReserveAsCollateral(pool, token1, true);
 
@@ -188,25 +139,9 @@ contract AaveV3FacetTest is Test {
         interestRateModes[0] = 1;
 
         vm.expectRevert(AccessControlLib.UnauthorizedAccess.selector);
-        AaveV3Facet(facet).flashLoan(
-            pool,
-            address(this),
-            assets,
-            amounts,
-            interestRateModes,
-            address(this),
-            params,
-            0
-        );
+        AaveV3Facet(facet).flashLoan(pool, address(this), assets, amounts, interestRateModes, address(this), params, 0);
         vm.expectRevert(AccessControlLib.UnauthorizedAccess.selector);
-        AaveV3Facet(facet).flashLoanSimple(
-            pool,
-            address(this),
-            token1,
-            1e18,
-            params,
-            0
-        );
+        AaveV3Facet(facet).flashLoanSimple(pool, address(this), token1, 1e18, params, 0);
         vm.expectRevert(AccessControlLib.UnauthorizedAccess.selector);
         AaveV3Facet(facet).setUserEMode(pool, 1);
         vm.expectRevert(AccessControlLib.UnauthorizedAccess.selector);
@@ -215,70 +150,24 @@ contract AaveV3FacetTest is Test {
         vm.stopPrank();
     }
 
-    function test_allNonViewFunctions_ShouldRevertWhenCalledToNonWhitelistedPool()
-        public
-    {
+    function test_allNonViewFunctions_ShouldRevertWhenCalledToNonWhitelistedPool() public {
         vm.mockCall(
-            registry,
-            abi.encodeWithSelector(
-                IMoreVaultsRegistry.isWhitelisted.selector,
-                pool
-            ),
-            abi.encode(false)
+            registry, abi.encodeWithSelector(IMoreVaultsRegistry.isWhitelisted.selector, pool), abi.encode(false)
         );
         vm.startPrank(facet);
-        vm.expectRevert(
-            abi.encodeWithSelector(
-                MoreVaultsLib.UnsupportedProtocol.selector,
-                pool
-            )
-        );
+        vm.expectRevert(abi.encodeWithSelector(MoreVaultsLib.UnsupportedProtocol.selector, pool));
         AaveV3Facet(facet).supply(pool, token1, 1e18, 0);
-        vm.expectRevert(
-            abi.encodeWithSelector(
-                MoreVaultsLib.UnsupportedProtocol.selector,
-                pool
-            )
-        );
+        vm.expectRevert(abi.encodeWithSelector(MoreVaultsLib.UnsupportedProtocol.selector, pool));
         AaveV3Facet(facet).borrow(pool, token1, 1e18, 1, 0, address(this));
-        vm.expectRevert(
-            abi.encodeWithSelector(
-                MoreVaultsLib.UnsupportedProtocol.selector,
-                pool
-            )
-        );
+        vm.expectRevert(abi.encodeWithSelector(MoreVaultsLib.UnsupportedProtocol.selector, pool));
         AaveV3Facet(facet).repay(pool, token1, 1e18, 1);
-        vm.expectRevert(
-            abi.encodeWithSelector(
-                MoreVaultsLib.UnsupportedProtocol.selector,
-                pool
-            )
-        );
+        vm.expectRevert(abi.encodeWithSelector(MoreVaultsLib.UnsupportedProtocol.selector, pool));
         AaveV3Facet(facet).repayWithATokens(pool, token1, 1e18, 1);
-        vm.expectRevert(
-            abi.encodeWithSelector(
-                MoreVaultsLib.UnsupportedProtocol.selector,
-                pool
-            )
-        );
+        vm.expectRevert(abi.encodeWithSelector(MoreVaultsLib.UnsupportedProtocol.selector, pool));
         AaveV3Facet(facet).swapBorrowRateMode(pool, token1, 1);
-        vm.expectRevert(
-            abi.encodeWithSelector(
-                MoreVaultsLib.UnsupportedProtocol.selector,
-                pool
-            )
-        );
-        AaveV3Facet(facet).rebalanceStableBorrowRate(
-            pool,
-            token1,
-            address(this)
-        );
-        vm.expectRevert(
-            abi.encodeWithSelector(
-                MoreVaultsLib.UnsupportedProtocol.selector,
-                pool
-            )
-        );
+        vm.expectRevert(abi.encodeWithSelector(MoreVaultsLib.UnsupportedProtocol.selector, pool));
+        AaveV3Facet(facet).rebalanceStableBorrowRate(pool, token1, address(this));
+        vm.expectRevert(abi.encodeWithSelector(MoreVaultsLib.UnsupportedProtocol.selector, pool));
         AaveV3Facet(facet).setUserUseReserveAsCollateral(pool, token1, true);
 
         bytes memory params = "";
@@ -289,58 +178,19 @@ contract AaveV3FacetTest is Test {
         uint256[] memory interestRateModes = new uint256[](1);
         interestRateModes[0] = 1;
 
-        vm.expectRevert(
-            abi.encodeWithSelector(
-                MoreVaultsLib.UnsupportedProtocol.selector,
-                pool
-            )
-        );
-        AaveV3Facet(facet).flashLoan(
-            pool,
-            address(this),
-            assets,
-            amounts,
-            interestRateModes,
-            address(this),
-            params,
-            0
-        );
-        vm.expectRevert(
-            abi.encodeWithSelector(
-                MoreVaultsLib.UnsupportedProtocol.selector,
-                pool
-            )
-        );
-        AaveV3Facet(facet).flashLoanSimple(
-            pool,
-            address(this),
-            token1,
-            1e18,
-            params,
-            0
-        );
-        vm.expectRevert(
-            abi.encodeWithSelector(
-                MoreVaultsLib.UnsupportedProtocol.selector,
-                pool
-            )
-        );
+        vm.expectRevert(abi.encodeWithSelector(MoreVaultsLib.UnsupportedProtocol.selector, pool));
+        AaveV3Facet(facet).flashLoan(pool, address(this), assets, amounts, interestRateModes, address(this), params, 0);
+        vm.expectRevert(abi.encodeWithSelector(MoreVaultsLib.UnsupportedProtocol.selector, pool));
+        AaveV3Facet(facet).flashLoanSimple(pool, address(this), token1, 1e18, params, 0);
+        vm.expectRevert(abi.encodeWithSelector(MoreVaultsLib.UnsupportedProtocol.selector, pool));
         AaveV3Facet(facet).setUserEMode(pool, 1);
 
         vm.mockCall(
             registry,
-            abi.encodeWithSelector(
-                IMoreVaultsRegistry.isWhitelisted.selector,
-                rewardsController
-            ),
+            abi.encodeWithSelector(IMoreVaultsRegistry.isWhitelisted.selector, rewardsController),
             abi.encode(false)
         );
-        vm.expectRevert(
-            abi.encodeWithSelector(
-                MoreVaultsLib.UnsupportedProtocol.selector,
-                rewardsController
-            )
-        );
+        vm.expectRevert(abi.encodeWithSelector(MoreVaultsLib.UnsupportedProtocol.selector, rewardsController));
         AaveV3Facet(facet).claimAllRewards(rewardsController, new address[](1));
 
         vm.stopPrank();
@@ -350,31 +200,16 @@ contract AaveV3FacetTest is Test {
         uint256 amount = 1e18;
 
         // Mock approvals and supply
+        vm.mockCall(token1, abi.encodeWithSelector(IERC20.approve.selector, pool, amount), abi.encode(true));
         vm.mockCall(
-            token1,
-            abi.encodeWithSelector(IERC20.approve.selector, pool, amount),
-            abi.encode(true)
-        );
-        vm.mockCall(
-            pool,
-            abi.encodeWithSelector(
-                IPool.supply.selector,
-                token1,
-                amount,
-                address(facet),
-                0
-            ),
-            abi.encode()
+            pool, abi.encodeWithSelector(IPool.supply.selector, token1, amount, address(facet), 0), abi.encode()
         );
 
         vm.prank(facet);
         AaveV3Facet(facet).supply(pool, token1, amount, 0);
 
         // Verify mToken was added to held tokens
-        address[] memory mTokens = MoreVaultsStorageHelper.getTokensHeld(
-            facet,
-            keccak256("MTOKENS_ID")
-        );
+        address[] memory mTokens = MoreVaultsStorageHelper.getTokensHeld(facet, keccak256("MTOKENS_ID"));
         assertEq(mTokens.length, 1, "Should have one mToken");
         assertEq(mTokens[0], mToken1, "Should have correct mToken");
     }
@@ -385,34 +220,15 @@ contract AaveV3FacetTest is Test {
         // First add mToken to held tokens
         address[] memory mTokens = new address[](1);
         mTokens[0] = mToken1;
-        MoreVaultsStorageHelper.setTokensHeld(
-            facet,
-            keccak256("MTOKENS_ID"),
-            mTokens
-        );
+        MoreVaultsStorageHelper.setTokensHeld(facet, keccak256("MTOKENS_ID"), mTokens);
 
         // Mock balance check to return zero balance
-        vm.mockCall(
-            mToken1,
-            abi.encodeWithSelector(IERC20.balanceOf.selector, facet),
-            abi.encode(0)
-        );
+        vm.mockCall(mToken1, abi.encodeWithSelector(IERC20.balanceOf.selector, facet), abi.encode(0));
 
         // Mock approvals and withdraw
+        vm.mockCall(mToken1, abi.encodeWithSelector(IERC20.approve.selector, pool, amount), abi.encode(true));
         vm.mockCall(
-            mToken1,
-            abi.encodeWithSelector(IERC20.approve.selector, pool, amount),
-            abi.encode(true)
-        );
-        vm.mockCall(
-            pool,
-            abi.encodeWithSelector(
-                IPool.withdraw.selector,
-                token1,
-                amount,
-                address(facet)
-            ),
-            abi.encode(amount)
+            pool, abi.encodeWithSelector(IPool.withdraw.selector, token1, amount, address(facet)), abi.encode(amount)
         );
 
         // Set up as curator
@@ -421,10 +237,7 @@ contract AaveV3FacetTest is Test {
         AaveV3Facet(facet).withdraw(pool, token1, amount);
 
         // Verify mToken was removed from held tokens
-        mTokens = MoreVaultsStorageHelper.getTokensHeld(
-            facet,
-            keccak256("MTOKENS_ID")
-        );
+        mTokens = MoreVaultsStorageHelper.getTokensHeld(facet, keccak256("MTOKENS_ID"));
         assertEq(mTokens.length, 0, "Should have no mTokens");
     }
 
@@ -434,34 +247,15 @@ contract AaveV3FacetTest is Test {
         // First add mToken to held tokens
         address[] memory mTokens = new address[](1);
         mTokens[0] = mToken1;
-        MoreVaultsStorageHelper.setTokensHeld(
-            facet,
-            keccak256("MTOKENS_ID"),
-            mTokens
-        );
+        MoreVaultsStorageHelper.setTokensHeld(facet, keccak256("MTOKENS_ID"), mTokens);
 
         // Mock balance check to return zero balance
-        vm.mockCall(
-            mToken1,
-            abi.encodeWithSelector(IERC20.balanceOf.selector, facet),
-            abi.encode(10e3 + 1)
-        );
+        vm.mockCall(mToken1, abi.encodeWithSelector(IERC20.balanceOf.selector, facet), abi.encode(10e3 + 1));
 
         // Mock approvals and withdraw
+        vm.mockCall(mToken1, abi.encodeWithSelector(IERC20.approve.selector, pool, amount), abi.encode(true));
         vm.mockCall(
-            mToken1,
-            abi.encodeWithSelector(IERC20.approve.selector, pool, amount),
-            abi.encode(true)
-        );
-        vm.mockCall(
-            pool,
-            abi.encodeWithSelector(
-                IPool.withdraw.selector,
-                token1,
-                amount,
-                address(facet)
-            ),
-            abi.encode(amount)
+            pool, abi.encodeWithSelector(IPool.withdraw.selector, token1, amount, address(facet)), abi.encode(amount)
         );
 
         // Set up as curator
@@ -470,10 +264,7 @@ contract AaveV3FacetTest is Test {
         AaveV3Facet(facet).withdraw(pool, token1, amount);
 
         // Verify mToken was not removed from held tokens
-        mTokens = MoreVaultsStorageHelper.getTokensHeld(
-            facet,
-            keccak256("MTOKENS_ID")
-        );
+        mTokens = MoreVaultsStorageHelper.getTokensHeld(facet, keccak256("MTOKENS_ID"));
         assertEq(mTokens.length, 1, "Should still have one mToken");
         assertEq(mTokens[0], mToken1, "Should still have correct mToken");
     }
@@ -485,32 +276,15 @@ contract AaveV3FacetTest is Test {
         // Mock borrow
         vm.mockCall(
             pool,
-            abi.encodeWithSelector(
-                IPool.borrow.selector,
-                token1,
-                amount,
-                interestRateMode,
-                0,
-                address(facet)
-            ),
+            abi.encodeWithSelector(IPool.borrow.selector, token1, amount, interestRateMode, 0, address(facet)),
             abi.encode()
         );
 
         vm.prank(facet);
-        AaveV3Facet(facet).borrow(
-            pool,
-            token1,
-            amount,
-            interestRateMode,
-            0,
-            address(facet)
-        );
+        AaveV3Facet(facet).borrow(pool, token1, amount, interestRateMode, 0, address(facet));
 
         // Verify debt token was added to held tokens
-        address[] memory debtTokens = MoreVaultsStorageHelper.getTokensHeld(
-            facet,
-            keccak256("MORE_DEBT_TOKENS_ID")
-        );
+        address[] memory debtTokens = MoreVaultsStorageHelper.getTokensHeld(facet, keccak256("MORE_DEBT_TOKENS_ID"));
         assertEq(debtTokens.length, 1, "Should have one debt token");
         assertEq(debtTokens[0], debtToken1, "Should have correct debt token");
     }
@@ -522,32 +296,15 @@ contract AaveV3FacetTest is Test {
         // Mock borrow
         vm.mockCall(
             pool,
-            abi.encodeWithSelector(
-                IPool.borrow.selector,
-                token1,
-                amount,
-                interestRateMode,
-                0,
-                address(facet)
-            ),
+            abi.encodeWithSelector(IPool.borrow.selector, token1, amount, interestRateMode, 0, address(facet)),
             abi.encode()
         );
 
         vm.prank(facet);
-        AaveV3Facet(facet).borrow(
-            pool,
-            token1,
-            amount,
-            interestRateMode,
-            0,
-            address(facet)
-        );
+        AaveV3Facet(facet).borrow(pool, token1, amount, interestRateMode, 0, address(facet));
 
         // Verify debt token was added to held tokens
-        address[] memory debtTokens = MoreVaultsStorageHelper.getTokensHeld(
-            facet,
-            keccak256("MORE_DEBT_TOKENS_ID")
-        );
+        address[] memory debtTokens = MoreVaultsStorageHelper.getTokensHeld(facet, keccak256("MORE_DEBT_TOKENS_ID"));
         assertEq(debtTokens.length, 1, "Should have one debt token");
         assertEq(debtTokens[0], debtToken2, "Should have correct debt token");
     }
@@ -559,34 +316,16 @@ contract AaveV3FacetTest is Test {
         // First add debt token to held tokens
         address[] memory debtTokens = new address[](1);
         debtTokens[0] = debtToken1;
-        MoreVaultsStorageHelper.setTokensHeld(
-            facet,
-            keccak256("MORE_DEBT_TOKENS_ID"),
-            debtTokens
-        );
+        MoreVaultsStorageHelper.setTokensHeld(facet, keccak256("MORE_DEBT_TOKENS_ID"), debtTokens);
 
         // Mock balance check to return zero balance
-        vm.mockCall(
-            debtToken1,
-            abi.encodeWithSelector(IERC20.balanceOf.selector, facet),
-            abi.encode(0)
-        );
+        vm.mockCall(debtToken1, abi.encodeWithSelector(IERC20.balanceOf.selector, facet), abi.encode(0));
 
         // Mock approvals and repay
-        vm.mockCall(
-            token1,
-            abi.encodeWithSelector(IERC20.approve.selector, pool, amount),
-            abi.encode(true)
-        );
+        vm.mockCall(token1, abi.encodeWithSelector(IERC20.approve.selector, pool, amount), abi.encode(true));
         vm.mockCall(
             pool,
-            abi.encodeWithSelector(
-                IPool.repay.selector,
-                token1,
-                amount,
-                interestRateMode,
-                address(facet)
-            ),
+            abi.encodeWithSelector(IPool.repay.selector, token1, amount, interestRateMode, address(facet)),
             abi.encode(amount)
         );
 
@@ -594,10 +333,7 @@ contract AaveV3FacetTest is Test {
         AaveV3Facet(facet).repay(pool, token1, amount, interestRateMode);
 
         // Verify debt token was removed from held tokens
-        debtTokens = MoreVaultsStorageHelper.getTokensHeld(
-            facet,
-            keccak256("MORE_DEBT_TOKENS_ID")
-        );
+        debtTokens = MoreVaultsStorageHelper.getTokensHeld(facet, keccak256("MORE_DEBT_TOKENS_ID"));
         assertEq(debtTokens.length, 0, "Should have no debt tokens");
     }
 
@@ -608,34 +344,16 @@ contract AaveV3FacetTest is Test {
         // First add debt token to held tokens
         address[] memory debtTokens = new address[](1);
         debtTokens[0] = debtToken2;
-        MoreVaultsStorageHelper.setTokensHeld(
-            facet,
-            keccak256("MORE_DEBT_TOKENS_ID"),
-            debtTokens
-        );
+        MoreVaultsStorageHelper.setTokensHeld(facet, keccak256("MORE_DEBT_TOKENS_ID"), debtTokens);
 
         // Mock balance check to return zero balance
-        vm.mockCall(
-            debtToken2,
-            abi.encodeWithSelector(IERC20.balanceOf.selector, facet),
-            abi.encode(0)
-        );
+        vm.mockCall(debtToken2, abi.encodeWithSelector(IERC20.balanceOf.selector, facet), abi.encode(0));
 
         // Mock approvals and repay
-        vm.mockCall(
-            token1,
-            abi.encodeWithSelector(IERC20.approve.selector, pool, amount),
-            abi.encode(true)
-        );
+        vm.mockCall(token1, abi.encodeWithSelector(IERC20.approve.selector, pool, amount), abi.encode(true));
         vm.mockCall(
             pool,
-            abi.encodeWithSelector(
-                IPool.repay.selector,
-                token1,
-                amount,
-                interestRateMode,
-                address(facet)
-            ),
+            abi.encodeWithSelector(IPool.repay.selector, token1, amount, interestRateMode, address(facet)),
             abi.encode(amount)
         );
 
@@ -643,226 +361,121 @@ contract AaveV3FacetTest is Test {
         AaveV3Facet(facet).repay(pool, token1, amount, interestRateMode);
 
         // Verify debt token was removed from held tokens
-        debtTokens = MoreVaultsStorageHelper.getTokensHeld(
-            facet,
-            keccak256("MORE_DEBT_TOKENS_ID")
-        );
+        debtTokens = MoreVaultsStorageHelper.getTokensHeld(facet, keccak256("MORE_DEBT_TOKENS_ID"));
         assertEq(debtTokens.length, 0, "Should have no debt tokens");
     }
 
-    function test_repayWithATokens_ShouldRemoveStableDebtTokenFromHeldTokens()
-        public
-    {
+    function test_repayWithATokens_ShouldRemoveStableDebtTokenFromHeldTokens() public {
         uint256 amount = 1e18;
         uint256 interestRateMode = 1; // Stable rate
 
         // First add debt token to held tokens
         address[] memory debtTokens = new address[](1);
         debtTokens[0] = debtToken1;
-        MoreVaultsStorageHelper.setTokensHeld(
-            facet,
-            keccak256("MORE_DEBT_TOKENS_ID"),
-            debtTokens
-        );
+        MoreVaultsStorageHelper.setTokensHeld(facet, keccak256("MORE_DEBT_TOKENS_ID"), debtTokens);
 
         // Mock balance check to return zero balance
-        vm.mockCall(
-            debtToken1,
-            abi.encodeWithSelector(IERC20.balanceOf.selector, facet),
-            abi.encode(0)
-        );
+        vm.mockCall(debtToken1, abi.encodeWithSelector(IERC20.balanceOf.selector, facet), abi.encode(0));
 
         // Mock approvals and repay
-        vm.mockCall(
-            mToken1,
-            abi.encodeWithSelector(IERC20.approve.selector, pool, amount),
-            abi.encode(true)
-        );
+        vm.mockCall(mToken1, abi.encodeWithSelector(IERC20.approve.selector, pool, amount), abi.encode(true));
         vm.mockCall(
             pool,
-            abi.encodeWithSelector(
-                IPool.repayWithATokens.selector,
-                token1,
-                amount,
-                interestRateMode
-            ),
+            abi.encodeWithSelector(IPool.repayWithATokens.selector, token1, amount, interestRateMode),
             abi.encode(amount)
         );
 
-        vm.mockCall(
-            mToken1,
-            abi.encodeWithSelector(IERC20.balanceOf.selector, facet),
-            abi.encode(0)
-        );
+        vm.mockCall(mToken1, abi.encodeWithSelector(IERC20.balanceOf.selector, facet), abi.encode(0));
 
         vm.prank(facet);
-        AaveV3Facet(facet).repayWithATokens(
-            pool,
-            token1,
-            amount,
-            interestRateMode
-        );
+        AaveV3Facet(facet).repayWithATokens(pool, token1, amount, interestRateMode);
 
         // Verify debt token was removed from held tokens
-        debtTokens = MoreVaultsStorageHelper.getTokensHeld(
-            facet,
-            keccak256("MORE_DEBT_TOKENS_ID")
-        );
+        debtTokens = MoreVaultsStorageHelper.getTokensHeld(facet, keccak256("MORE_DEBT_TOKENS_ID"));
         assertEq(debtTokens.length, 0, "Should have no debt tokens");
     }
 
-    function test_repayWithATokens_ShouldRemoveVariableDebtTokenFromHeldTokens()
-        public
-    {
+    function test_repayWithATokens_ShouldRemoveVariableDebtTokenFromHeldTokens() public {
         uint256 amount = 1e18;
         uint256 interestRateMode = 2; // variable rate
 
         // First add debt token to held tokens
         address[] memory debtTokens = new address[](1);
         debtTokens[0] = debtToken2;
-        MoreVaultsStorageHelper.setTokensHeld(
-            facet,
-            keccak256("MORE_DEBT_TOKENS_ID"),
-            debtTokens
-        );
+        MoreVaultsStorageHelper.setTokensHeld(facet, keccak256("MORE_DEBT_TOKENS_ID"), debtTokens);
 
         // Mock balance check to return zero balance
-        vm.mockCall(
-            debtToken2,
-            abi.encodeWithSelector(IERC20.balanceOf.selector, facet),
-            abi.encode(0)
-        );
+        vm.mockCall(debtToken2, abi.encodeWithSelector(IERC20.balanceOf.selector, facet), abi.encode(0));
 
         // Mock approvals and repay
-        vm.mockCall(
-            mToken1,
-            abi.encodeWithSelector(IERC20.approve.selector, pool, amount),
-            abi.encode(true)
-        );
+        vm.mockCall(mToken1, abi.encodeWithSelector(IERC20.approve.selector, pool, amount), abi.encode(true));
         vm.mockCall(
             pool,
-            abi.encodeWithSelector(
-                IPool.repayWithATokens.selector,
-                token1,
-                amount,
-                interestRateMode
-            ),
+            abi.encodeWithSelector(IPool.repayWithATokens.selector, token1, amount, interestRateMode),
             abi.encode(amount)
         );
 
-        vm.mockCall(
-            mToken1,
-            abi.encodeWithSelector(IERC20.balanceOf.selector, facet),
-            abi.encode(0)
-        );
+        vm.mockCall(mToken1, abi.encodeWithSelector(IERC20.balanceOf.selector, facet), abi.encode(0));
 
         vm.prank(facet);
-        AaveV3Facet(facet).repayWithATokens(
-            pool,
-            token1,
-            amount,
-            interestRateMode
-        );
+        AaveV3Facet(facet).repayWithATokens(pool, token1, amount, interestRateMode);
 
         // Verify debt token was removed from held tokens
-        debtTokens = MoreVaultsStorageHelper.getTokensHeld(
-            facet,
-            keccak256("MORE_DEBT_TOKENS_ID")
-        );
+        debtTokens = MoreVaultsStorageHelper.getTokensHeld(facet, keccak256("MORE_DEBT_TOKENS_ID"));
         assertEq(debtTokens.length, 0, "Should have no debt tokens");
     }
 
-    function test_swapBorrowRateMode_ShouldUpdateSwapFromVariableToStable()
-        public
-    {
+    function test_swapBorrowRateMode_ShouldUpdateSwapFromVariableToStable() public {
         uint256 interestRateMode = 1; // Stable rate
 
         // First add variable debt token to held tokens
         address[] memory debtTokens = new address[](1);
         debtTokens[0] = debtToken2;
-        MoreVaultsStorageHelper.setTokensHeld(
-            facet,
-            keccak256("MORE_DEBT_TOKENS_ID"),
-            debtTokens
-        );
+        MoreVaultsStorageHelper.setTokensHeld(facet, keccak256("MORE_DEBT_TOKENS_ID"), debtTokens);
 
         // Mock swap rate mode
         vm.mockCall(
-            pool,
-            abi.encodeWithSelector(
-                IPool.swapBorrowRateMode.selector,
-                token1,
-                interestRateMode
-            ),
-            abi.encode()
+            pool, abi.encodeWithSelector(IPool.swapBorrowRateMode.selector, token1, interestRateMode), abi.encode()
         );
 
         vm.prank(facet);
         AaveV3Facet(facet).swapBorrowRateMode(pool, token1, interestRateMode);
 
         // Verify debt tokens were updated
-        debtTokens = MoreVaultsStorageHelper.getTokensHeld(
-            facet,
-            keccak256("MORE_DEBT_TOKENS_ID")
-        );
+        debtTokens = MoreVaultsStorageHelper.getTokensHeld(facet, keccak256("MORE_DEBT_TOKENS_ID"));
         assertEq(debtTokens.length, 1, "Should have one debt token");
         assertEq(debtTokens[0], debtToken1, "Should have stable debt token");
     }
 
-    function test_swapBorrowRateMode_ShouldUpdateSwapFromStableToVariable()
-        public
-    {
+    function test_swapBorrowRateMode_ShouldUpdateSwapFromStableToVariable() public {
         uint256 interestRateMode = 2; // variable rate
 
         // First add stable debt token to held tokens
         address[] memory debtTokens = new address[](1);
         debtTokens[0] = debtToken1;
-        MoreVaultsStorageHelper.setTokensHeld(
-            facet,
-            keccak256("MORE_DEBT_TOKENS_ID"),
-            debtTokens
-        );
+        MoreVaultsStorageHelper.setTokensHeld(facet, keccak256("MORE_DEBT_TOKENS_ID"), debtTokens);
 
         // Mock swap rate mode
         vm.mockCall(
-            pool,
-            abi.encodeWithSelector(
-                IPool.swapBorrowRateMode.selector,
-                token1,
-                interestRateMode
-            ),
-            abi.encode()
+            pool, abi.encodeWithSelector(IPool.swapBorrowRateMode.selector, token1, interestRateMode), abi.encode()
         );
 
         vm.prank(facet);
         AaveV3Facet(facet).swapBorrowRateMode(pool, token1, interestRateMode);
 
         // Verify debt tokens were updated
-        debtTokens = MoreVaultsStorageHelper.getTokensHeld(
-            facet,
-            keccak256("MORE_DEBT_TOKENS_ID")
-        );
+        debtTokens = MoreVaultsStorageHelper.getTokensHeld(facet, keccak256("MORE_DEBT_TOKENS_ID"));
         assertEq(debtTokens.length, 1, "Should have one debt token");
         assertEq(debtTokens[0], debtToken2, "Should have variable debt token");
     }
 
     function test_rebalanceStableBorrowRate_ShouldCallPool() public {
         vm.mockCall(
-            pool,
-            abi.encodeWithSelector(
-                IPool.rebalanceStableBorrowRate.selector,
-                token1,
-                address(this)
-            ),
-            abi.encode()
+            pool, abi.encodeWithSelector(IPool.rebalanceStableBorrowRate.selector, token1, address(this)), abi.encode()
         );
 
         vm.prank(facet);
-        AaveV3Facet(facet).rebalanceStableBorrowRate(
-            pool,
-            token1,
-            address(this)
-        );
+        AaveV3Facet(facet).rebalanceStableBorrowRate(pool, token1, address(this));
     }
 
     function test_setUserUseReserveAsCollateral_ShouldCallPool() public {
@@ -870,20 +483,12 @@ contract AaveV3FacetTest is Test {
 
         vm.mockCall(
             pool,
-            abi.encodeWithSelector(
-                IPool.setUserUseReserveAsCollateral.selector,
-                token1,
-                useAsCollateral
-            ),
+            abi.encodeWithSelector(IPool.setUserUseReserveAsCollateral.selector, token1, useAsCollateral),
             abi.encode()
         );
 
         vm.prank(facet);
-        AaveV3Facet(facet).setUserUseReserveAsCollateral(
-            pool,
-            token1,
-            useAsCollateral
-        );
+        AaveV3Facet(facet).setUserUseReserveAsCollateral(pool, token1, useAsCollateral);
     }
 
     function test_flashLoan_ShouldCallPool() public {
@@ -897,44 +502,23 @@ contract AaveV3FacetTest is Test {
 
         vm.mockCall(
             registry,
-            abi.encodeWithSelector(
-                IMoreVaultsRegistry.isWhitelisted.selector,
-                address(this)
-            ),
+            abi.encodeWithSelector(IMoreVaultsRegistry.isWhitelisted.selector, address(this)),
             abi.encode(true)
         );
 
         vm.mockCall(
             pool,
             abi.encodeWithSelector(
-                IPool.flashLoan.selector,
-                address(this),
-                assets,
-                amounts,
-                interestRateModes,
-                address(this),
-                params,
-                0
+                IPool.flashLoan.selector, address(this), assets, amounts, interestRateModes, address(this), params, 0
             ),
             abi.encode()
         );
 
         vm.prank(facet);
-        AaveV3Facet(facet).flashLoan(
-            pool,
-            address(this),
-            assets,
-            amounts,
-            interestRateModes,
-            address(this),
-            params,
-            0
-        );
+        AaveV3Facet(facet).flashLoan(pool, address(this), assets, amounts, interestRateModes, address(this), params, 0);
     }
 
-    function test_flashLoan_ShouldRevertIfCreatedDebtInNonAvailableAsset()
-        public
-    {
+    function test_flashLoan_ShouldRevertIfCreatedDebtInNonAvailableAsset() public {
         address[] memory assets = new address[](1);
         assets[0] = address(0x123); // Unsupported asset
         uint256[] memory amounts = new uint256[](1);
@@ -945,44 +529,22 @@ contract AaveV3FacetTest is Test {
 
         vm.mockCall(
             registry,
-            abi.encodeWithSelector(
-                IMoreVaultsRegistry.isWhitelisted.selector,
-                address(facet)
-            ),
+            abi.encodeWithSelector(IMoreVaultsRegistry.isWhitelisted.selector, address(facet)),
             abi.encode(true)
         );
 
         vm.mockCall(
             pool,
             abi.encodeWithSelector(
-                IPool.flashLoan.selector,
-                address(facet),
-                assets,
-                amounts,
-                interestRateModes,
-                address(facet),
-                params,
-                0
+                IPool.flashLoan.selector, address(facet), assets, amounts, interestRateModes, address(facet), params, 0
             ),
             abi.encode()
         );
 
         vm.prank(facet);
-        vm.expectRevert(
-            abi.encodeWithSelector(
-                IAaveV3Facet.UnsupportedAsset.selector,
-                assets[0]
-            )
-        );
+        vm.expectRevert(abi.encodeWithSelector(IAaveV3Facet.UnsupportedAsset.selector, assets[0]));
         AaveV3Facet(facet).flashLoan(
-            pool,
-            address(facet),
-            assets,
-            amounts,
-            interestRateModes,
-            address(facet),
-            params,
-            0
+            pool, address(facet), assets, amounts, interestRateModes, address(facet), params, 0
         );
     }
 
@@ -992,45 +554,24 @@ contract AaveV3FacetTest is Test {
 
         vm.mockCall(
             pool,
-            abi.encodeWithSelector(
-                IPool.flashLoanSimple.selector,
-                address(this),
-                token1,
-                amount,
-                params,
-                0
-            ),
+            abi.encodeWithSelector(IPool.flashLoanSimple.selector, address(this), token1, amount, params, 0),
             abi.encode()
         );
 
         vm.mockCall(
             registry,
-            abi.encodeWithSelector(
-                IMoreVaultsRegistry.isWhitelisted.selector,
-                address(this)
-            ),
+            abi.encodeWithSelector(IMoreVaultsRegistry.isWhitelisted.selector, address(this)),
             abi.encode(true)
         );
 
         vm.prank(facet);
-        AaveV3Facet(facet).flashLoanSimple(
-            pool,
-            address(this),
-            token1,
-            amount,
-            params,
-            0
-        );
+        AaveV3Facet(facet).flashLoanSimple(pool, address(this), token1, amount, params, 0);
     }
 
     function test_setUserEMode_ShouldCallPool() public {
         uint8 categoryId = 1;
 
-        vm.mockCall(
-            pool,
-            abi.encodeWithSelector(IPool.setUserEMode.selector, categoryId),
-            abi.encode()
-        );
+        vm.mockCall(pool, abi.encodeWithSelector(IPool.setUserEMode.selector, categoryId), abi.encode());
 
         vm.prank(facet);
         AaveV3Facet(facet).setUserEMode(pool, categoryId);
@@ -1046,35 +587,22 @@ contract AaveV3FacetTest is Test {
 
         vm.mockCall(
             rewardsController,
-            abi.encodeWithSelector(
-                IAaveV3RewardsController.claimAllRewards.selector,
-                assets,
-                address(facet)
-            ),
+            abi.encodeWithSelector(IAaveV3RewardsController.claimAllRewards.selector, assets, address(facet)),
             abi.encode(rewardsList, claimedAmounts)
         );
 
         vm.mockCall(
             registry,
-            abi.encodeWithSelector(
-                IMoreVaultsRegistry.isWhitelisted.selector,
-                rewardsController
-            ),
+            abi.encodeWithSelector(IMoreVaultsRegistry.isWhitelisted.selector, rewardsController),
             abi.encode(true)
         );
 
         vm.prank(facet);
-        (
-            address[] memory actualRewardsList,
-            uint256[] memory actualClaimedAmounts
-        ) = AaveV3Facet(facet).claimAllRewards(rewardsController, assets);
+        (address[] memory actualRewardsList, uint256[] memory actualClaimedAmounts) =
+            AaveV3Facet(facet).claimAllRewards(rewardsController, assets);
 
         assertEq(actualRewardsList.length, 1, "Should have one reward");
-        assertEq(
-            actualRewardsList[0],
-            token2,
-            "Should have correct reward token"
-        );
+        assertEq(actualRewardsList[0], token2, "Should have correct reward token");
         assertEq(actualClaimedAmounts.length, 1, "Should have one amount");
         assertEq(actualClaimedAmounts[0], 1e18, "Should have correct amount");
     }
@@ -1085,20 +613,12 @@ contract AaveV3FacetTest is Test {
 
         vm.mockCall(
             registry,
-            abi.encodeWithSelector(
-                IMoreVaultsRegistry.isWhitelisted.selector,
-                rewardsController
-            ),
+            abi.encodeWithSelector(IMoreVaultsRegistry.isWhitelisted.selector, rewardsController),
             abi.encode(true)
         );
 
         vm.prank(facet);
-        vm.expectRevert(
-            abi.encodeWithSelector(
-                IAaveV3Facet.UnsupportedAsset.selector,
-                assets[0]
-            )
-        );
+        vm.expectRevert(abi.encodeWithSelector(IAaveV3Facet.UnsupportedAsset.selector, assets[0]));
         AaveV3Facet(facet).claimAllRewards(rewardsController, assets);
     }
 }

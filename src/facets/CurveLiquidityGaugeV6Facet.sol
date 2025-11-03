@@ -17,27 +17,15 @@ import {Math} from "@openzeppelin/contracts/utils/math/Math.sol";
  * @notice Facet for handling staking into LiquidityGaugeV6 smart contract
  * @dev Implements functionality to stake/withdraw of the lp tokens and claim of rewards
  */
-contract CurveLiquidityGaugeV6Facet is
-    ICurveLiquidityGaugeV6Facet,
-    BaseFacetInitializer
-{
+contract CurveLiquidityGaugeV6Facet is ICurveLiquidityGaugeV6Facet, BaseFacetInitializer {
     using SafeERC20 for IERC20;
     using EnumerableSet for EnumerableSet.AddressSet;
     using EnumerableSet for EnumerableSet.Bytes32Set;
 
-    bytes32 constant CURVE_LIQUIDITY_GAUGES_V6_ID =
-        keccak256("CURVE_LIQUIDITY_GAUGES_V6_ID");
+    bytes32 constant CURVE_LIQUIDITY_GAUGES_V6_ID = keccak256("CURVE_LIQUIDITY_GAUGES_V6_ID");
 
-    function INITIALIZABLE_STORAGE_SLOT()
-        internal
-        pure
-        override
-        returns (bytes32)
-    {
-        return
-            keccak256(
-                "MoreVaults.storage.initializable.CurveLiquidityGaugeV6Facet"
-            );
+    function INITIALIZABLE_STORAGE_SLOT() internal pure override returns (bytes32) {
+        return keccak256("MoreVaults.storage.initializable.CurveLiquidityGaugeV6Facet");
     }
 
     /**
@@ -53,49 +41,33 @@ contract CurveLiquidityGaugeV6Facet is
     }
 
     function initialize(bytes calldata data) external initializerFacet {
-        MoreVaultsLib.MoreVaultsStorage storage ds = MoreVaultsLib
-            .moreVaultsStorage();
-        ds.supportedInterfaces[
-            type(ICurveLiquidityGaugeV6Facet).interfaceId
-        ] = true;
-        (address facetAddress, address minter, bytes32 facetSelector) = abi
-            .decode(data, (address, address, bytes32));
+        MoreVaultsLib.MoreVaultsStorage storage ds = MoreVaultsLib.moreVaultsStorage();
+        ds.supportedInterfaces[type(ICurveLiquidityGaugeV6Facet).interfaceId] = true;
+        (address facetAddress, address minter, bytes32 facetSelector) = abi.decode(data, (address, address, bytes32));
         ds.facetsForAccounting.push(facetSelector);
         ds.beforeAccountingFacets.push(facetAddress);
         ds.minter = minter;
-        ds.vaultExternalAssets[MoreVaultsLib.TokenType.StakingToken].add(
-            CURVE_LIQUIDITY_GAUGES_V6_ID
-        );
+        ds.vaultExternalAssets[MoreVaultsLib.TokenType.StakingToken].add(CURVE_LIQUIDITY_GAUGES_V6_ID);
     }
 
     function onFacetRemoval(bool isReplacing) external {
-        MoreVaultsLib.MoreVaultsStorage storage ds = MoreVaultsLib
-            .moreVaultsStorage();
-        ds.supportedInterfaces[
-            type(ICurveLiquidityGaugeV6Facet).interfaceId
-        ] = false;
+        MoreVaultsLib.MoreVaultsStorage storage ds = MoreVaultsLib.moreVaultsStorage();
+        ds.supportedInterfaces[type(ICurveLiquidityGaugeV6Facet).interfaceId] = false;
 
         MoreVaultsLib.removeFromBeforeAccounting(ds, ds.facetOnRemoval, isReplacing);
         MoreVaultsLib.removeFromFacetsForAccounting(
-            ds,
-            ICurveLiquidityGaugeV6Facet.accountingCurveLiquidityGaugeV6Facet.selector,
-            isReplacing
+            ds, ICurveLiquidityGaugeV6Facet.accountingCurveLiquidityGaugeV6Facet.selector, isReplacing
         );
 
         if (!isReplacing) {
-            ds.vaultExternalAssets[MoreVaultsLib.TokenType.StakingToken].remove(
-                CURVE_LIQUIDITY_GAUGES_V6_ID
-            );
+            ds.vaultExternalAssets[MoreVaultsLib.TokenType.StakingToken].remove(CURVE_LIQUIDITY_GAUGES_V6_ID);
         }
     }
 
     function beforeAccounting() external {
-        MoreVaultsLib.MoreVaultsStorage storage ds = MoreVaultsLib
-            .moreVaultsStorage();
+        MoreVaultsLib.MoreVaultsStorage storage ds = MoreVaultsLib.moreVaultsStorage();
 
-        EnumerableSet.AddressSet storage gauges = ds.stakingAddresses[
-            CURVE_LIQUIDITY_GAUGES_V6_ID
-        ];
+        EnumerableSet.AddressSet storage gauges = ds.stakingAddresses[CURVE_LIQUIDITY_GAUGES_V6_ID];
 
         IMinter minter = IMinter(ds.minter);
         address token = IMinter(minter).token();
@@ -104,11 +76,11 @@ contract CurveLiquidityGaugeV6Facet is
         address[] memory gaugesArray = gauges.values();
         if (gaugesArray.length == 0) return;
 
-        for (uint256 i = 0; i < gaugesArray.length; ) {
+        for (uint256 i = 0; i < gaugesArray.length;) {
             address[8] memory gaugesArray8;
             uint256 batchSize;
 
-            for (uint256 j = 0; j < 8 && i + j < gaugesArray.length; ) {
+            for (uint256 j = 0; j < 8 && i + j < gaugesArray.length;) {
                 gaugesArray8[j] = gaugesArray[i + j];
                 batchSize++;
                 unchecked {
@@ -124,37 +96,23 @@ contract CurveLiquidityGaugeV6Facet is
         }
     }
 
-    function accountingCurveLiquidityGaugeV6Facet()
-        external
-        view
-        returns (uint256 sum, bool isPositive)
-    {
-        MoreVaultsLib.MoreVaultsStorage storage ds = MoreVaultsLib
-            .moreVaultsStorage();
-        EnumerableSet.AddressSet storage gauges = ds.stakingAddresses[
-            CURVE_LIQUIDITY_GAUGES_V6_ID
-        ];
+    function accountingCurveLiquidityGaugeV6Facet() external view returns (uint256 sum, bool isPositive) {
+        MoreVaultsLib.MoreVaultsStorage storage ds = MoreVaultsLib.moreVaultsStorage();
+        EnumerableSet.AddressSet storage gauges = ds.stakingAddresses[CURVE_LIQUIDITY_GAUGES_V6_ID];
 
-        for (uint256 i = 0; i < gauges.length(); ) {
+        for (uint256 i = 0; i < gauges.length();) {
             ILiquidityGaugeV6 gauge = ILiquidityGaugeV6(gauges.at(i));
             uint256 numberOfRewardTokens = gauge.reward_count();
 
-            for (uint256 j = 0; j < numberOfRewardTokens; ) {
+            for (uint256 j = 0; j < numberOfRewardTokens;) {
                 address rewardToken = gauge.reward_tokens(j);
                 if (!ds.isAssetAvailable[rewardToken]) {
                     ++j;
                     continue;
                 }
-                uint256 reward = gauge.claimable_reward(
-                    address(this),
-                    rewardToken
-                );
+                uint256 reward = gauge.claimable_reward(address(this), rewardToken);
 
-                sum += MoreVaultsLib.convertToUnderlying(
-                    rewardToken,
-                    reward,
-                    Math.Rounding.Floor
-                );
+                sum += MoreVaultsLib.convertToUnderlying(rewardToken, reward, Math.Rounding.Floor);
                 unchecked {
                     ++j;
                 }
@@ -173,16 +131,12 @@ contract CurveLiquidityGaugeV6Facet is
         AccessControlLib.validateDiamond(msg.sender);
         MoreVaultsLib.validateAddressWhitelisted(gauge);
         ILiquidityGaugeV6 _gauge = ILiquidityGaugeV6(gauge);
-        MoreVaultsLib.MoreVaultsStorage storage ds = MoreVaultsLib
-            .moreVaultsStorage();
+        MoreVaultsLib.MoreVaultsStorage storage ds = MoreVaultsLib.moreVaultsStorage();
 
         IERC20 lpToken = IERC20(_gauge.lp_token());
 
         // we have to save dust for lock checks in `beforeAccounting` of CurveFacet
-        if (
-            10e5 >= lpToken.balanceOf(address(this)) - amount &&
-            ds.isNecessaryToCheckLock[address(lpToken)]
-        ) {
+        if (10e5 >= lpToken.balanceOf(address(this)) - amount && ds.isNecessaryToCheckLock[address(lpToken)]) {
             amount -= 10e5;
         }
         lpToken.forceApprove(gauge, amount);
@@ -202,8 +156,7 @@ contract CurveLiquidityGaugeV6Facet is
         ILiquidityGaugeV6(gauge).withdraw(amount, false);
 
         IERC20 lpToken = IERC20(ILiquidityGaugeV6(gauge).lp_token());
-        MoreVaultsLib.MoreVaultsStorage storage ds = MoreVaultsLib
-            .moreVaultsStorage();
+        MoreVaultsLib.MoreVaultsStorage storage ds = MoreVaultsLib.moreVaultsStorage();
         ds.lockedTokens[address(lpToken)] -= amount;
 
         _cleanupGaugeIfEmpty(gauge);
@@ -238,8 +191,7 @@ contract CurveLiquidityGaugeV6Facet is
      * @param gauge The address of the Curve gauge
      */
     function _cleanupGaugeIfEmpty(address gauge) internal {
-        MoreVaultsLib.MoreVaultsStorage storage ds = MoreVaultsLib
-            .moreVaultsStorage();
+        MoreVaultsLib.MoreVaultsStorage storage ds = MoreVaultsLib.moreVaultsStorage();
 
         ILiquidityGaugeV6 _gauge = ILiquidityGaugeV6(gauge);
 
@@ -260,7 +212,7 @@ contract CurveLiquidityGaugeV6Facet is
         } catch {
             return;
         }
-        for (uint256 i = 0; i < rewardsCount; ) {
+        for (uint256 i = 0; i < rewardsCount;) {
             address rewardToken;
             try _gauge.reward_tokens(i) returns (address rt) {
                 rewardToken = rt;

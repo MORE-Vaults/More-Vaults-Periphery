@@ -1,7 +1,8 @@
 // SPDX-License-Identifier: MIT
 pragma solidity 0.8.28;
 
-import {IGenericMoreVaultFacetInitializable} from "More-Vaults-Core/src/interfaces/facets/IGenericMoreVaultFacetInitializable.sol";
+import {IGenericMoreVaultFacetInitializable} from
+    "More-Vaults-Core/src/interfaces/facets/IGenericMoreVaultFacetInitializable.sol";
 
 /// @title ICurveFacet
 /// @notice Interface for interacting with Curve protocol through a facet
@@ -15,10 +16,7 @@ interface ICurveFacet is IGenericMoreVaultFacetInitializable {
 
     function beforeAccounting() external;
 
-    function accountingCurveFacet()
-        external
-        view
-        returns (uint256 sum, bool isPositive);
+    function accountingCurveFacet() external view returns (uint256 sum, bool isPositive);
 
     /// @notice Performs up to 5 swaps in a single transaction.
     /// it is mandatory that coin with index zero in the pool should be available asset in the vault

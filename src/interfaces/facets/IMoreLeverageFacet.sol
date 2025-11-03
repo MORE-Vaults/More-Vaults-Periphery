@@ -2,16 +2,14 @@
 pragma solidity 0.8.28;
 
 import {IOrigamiInvestment} from "../Origami/IOrigamiInvestment.sol";
-import {IGenericMoreVaultFacetInitializable} from "More-Vaults-Core/src/interfaces/facets/IGenericMoreVaultFacetInitializable.sol";
+import {IGenericMoreVaultFacetInitializable} from
+    "More-Vaults-Core/src/interfaces/facets/IGenericMoreVaultFacetInitializable.sol";
 
 interface IMoreLeverageFacet is IGenericMoreVaultFacetInitializable {
     error UnsupportedAsset(address);
     error UnsupportedLovToken(address);
 
-    function accountingMoreLeverageFacet()
-        external
-        view
-        returns (uint256 sum, bool isPositive);
+    function accountingMoreLeverageFacet() external view returns (uint256 sum, bool isPositive);
 
     /**
      * @notice Invests with a token
@@ -19,10 +17,9 @@ interface IMoreLeverageFacet is IGenericMoreVaultFacetInitializable {
      * @param quoteData The quote data
      * @return investmentAmount The amount of the investment
      */
-    function investWithToken(
-        address lovToken,
-        IOrigamiInvestment.InvestQuoteData calldata quoteData
-    ) external returns (uint256 investmentAmount);
+    function investWithToken(address lovToken, IOrigamiInvestment.InvestQuoteData calldata quoteData)
+        external
+        returns (uint256 investmentAmount);
 
     /**
      * @notice Invests with native
@@ -30,10 +27,9 @@ interface IMoreLeverageFacet is IGenericMoreVaultFacetInitializable {
      * @param quoteData The quote data
      * @return investmentAmount The amount of the investment
      */
-    function investWithNative(
-        address lovToken,
-        IOrigamiInvestment.InvestQuoteData calldata quoteData
-    ) external returns (uint256 investmentAmount);
+    function investWithNative(address lovToken, IOrigamiInvestment.InvestQuoteData calldata quoteData)
+        external
+        returns (uint256 investmentAmount);
 
     /**
      * @notice Exits to token
@@ -41,10 +37,9 @@ interface IMoreLeverageFacet is IGenericMoreVaultFacetInitializable {
      * @param quoteData The quote data
      * @return toTokenAmount The amount of the exit
      */
-    function exitToToken(
-        address lovToken,
-        IOrigamiInvestment.ExitQuoteData calldata quoteData
-    ) external returns (uint256 toTokenAmount);
+    function exitToToken(address lovToken, IOrigamiInvestment.ExitQuoteData calldata quoteData)
+        external
+        returns (uint256 toTokenAmount);
 
     /**
      * @notice Exits to native
@@ -52,10 +47,9 @@ interface IMoreLeverageFacet is IGenericMoreVaultFacetInitializable {
      * @param quoteData The quote data
      * @return toTokenAmount The amount of the exit
      */
-    function exitToNative(
-        address lovToken,
-        IOrigamiInvestment.ExitQuoteData calldata quoteData
-    ) external returns (uint256 toTokenAmount);
+    function exitToNative(address lovToken, IOrigamiInvestment.ExitQuoteData calldata quoteData)
+        external
+        returns (uint256 toTokenAmount);
 
     /**
      * @notice Rebalances up

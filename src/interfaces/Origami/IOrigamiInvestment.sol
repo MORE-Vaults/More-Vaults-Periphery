@@ -34,13 +34,9 @@ interface IOrigamiInvestment is IERC20Metadata, IERC20Permit {
      * @param fromTokenAmount The number of `fromToken` used to invest
      * @param fromToken The token used to invest, one of `acceptedInvestTokens()`
      * @param investmentAmount The number of investment tokens received, after fees
-     **/
-    event Invested(
-        address indexed user,
-        uint256 fromTokenAmount,
-        address indexed fromToken,
-        uint256 investmentAmount
-    );
+     *
+     */
+    event Invested(address indexed user, uint256 fromTokenAmount, address indexed fromToken, uint256 investmentAmount);
 
     /**
      * @notice Emitted when a user exists a position in an investment
@@ -49,7 +45,8 @@ interface IOrigamiInvestment is IERC20Metadata, IERC20Permit {
      * @param toToken The token the user exited into
      * @param toTokenAmount The number of `toToken` received, after fees
      * @param recipient The receipient address of the `toToken`s
-     **/
+     *
+     */
     event Exited(
         address indexed user,
         uint256 investmentAmount,
@@ -136,36 +133,24 @@ interface IOrigamiInvestment is IERC20Metadata, IERC20Permit {
      * @return quoteData The quote data, including any params required for the underlying investment type.
      * @return investFeeBps Any fees expected when investing with the given token, either from Origami or from the underlying investment.
      */
-    function investQuote(
-        uint256 fromTokenAmount,
-        address fromToken,
-        uint256 maxSlippageBps,
-        uint256 deadline
-    )
+    function investQuote(uint256 fromTokenAmount, address fromToken, uint256 maxSlippageBps, uint256 deadline)
         external
         view
-        returns (
-            InvestQuoteData memory quoteData,
-            uint256[] memory investFeeBps
-        );
+        returns (InvestQuoteData memory quoteData, uint256[] memory investFeeBps);
 
     /**
      * @notice User buys this Origami investment with an amount of one of the approved ERC20 tokens.
      * @param quoteData The quote data received from investQuote()
      * @return investmentAmount The actual number of this Origami investment tokens received.
      */
-    function investWithToken(
-        InvestQuoteData calldata quoteData
-    ) external returns (uint256 investmentAmount);
+    function investWithToken(InvestQuoteData calldata quoteData) external returns (uint256 investmentAmount);
 
     /**
      * @notice User buys this Origami investment with an amount of native chain token (ETH/AVAX)
      * @param quoteData The quote data received from investQuote()
      * @return investmentAmount The actual number of this Origami investment tokens received.
      */
-    function investWithNative(
-        InvestQuoteData calldata quoteData
-    ) external payable returns (uint256 investmentAmount);
+    function investWithNative(InvestQuoteData calldata quoteData) external payable returns (uint256 investmentAmount);
 
     /**
      * @notice Get a quote to sell this Origami investment to receive one of the accepted tokens.
@@ -177,12 +162,7 @@ interface IOrigamiInvestment is IERC20Metadata, IERC20Permit {
      * @return quoteData The quote data, including any params required for the underlying investment type.
      * @return exitFeeBps Any fees expected when exiting the investment to the nominated token, either from Origami or from the underlying investment.
      */
-    function exitQuote(
-        uint256 investmentAmount,
-        address toToken,
-        uint256 maxSlippageBps,
-        uint256 deadline
-    )
+    function exitQuote(uint256 investmentAmount, address toToken, uint256 maxSlippageBps, uint256 deadline)
         external
         view
         returns (ExitQuoteData memory quoteData, uint256[] memory exitFeeBps);
@@ -193,10 +173,9 @@ interface IOrigamiInvestment is IERC20Metadata, IERC20Permit {
      * @param recipient The receiving address of the `toToken`
      * @return toTokenAmount The number of `toToken` tokens received upon selling the Origami investment tokens.
      */
-    function exitToToken(
-        ExitQuoteData calldata quoteData,
-        address recipient
-    ) external returns (uint256 toTokenAmount);
+    function exitToToken(ExitQuoteData calldata quoteData, address recipient)
+        external
+        returns (uint256 toTokenAmount);
 
     /**
      * @notice Sell this Origami investment to native ETH/AVAX.
@@ -204,18 +183,15 @@ interface IOrigamiInvestment is IERC20Metadata, IERC20Permit {
      * @param recipient The receiving address of the native chain token.
      * @return nativeAmount The number of native chain ETH/AVAX/etc tokens received upon selling the Origami investment tokens.
      */
-    function exitToNative(
-        ExitQuoteData calldata quoteData,
-        address payable recipient
-    ) external returns (uint256 nativeAmount);
+    function exitToNative(ExitQuoteData calldata quoteData, address payable recipient)
+        external
+        returns (uint256 nativeAmount);
 
     /**
      * @notice The maximum amount of fromToken's that can be deposited
      * taking any other underlying protocol constraints into consideration
      */
-    function maxInvest(
-        address fromToken
-    ) external view returns (uint256 amount);
+    function maxInvest(address fromToken) external view returns (uint256 amount);
 
     /**
      * @notice The maximum amount of tokens that can be exited into the toToken
@@ -251,12 +227,9 @@ interface IOrigamiInvestment is IERC20Metadata, IERC20Permit {
     /**
      * @notice The borrow and lend token of the investment
      */
-    function assetsAndLiabilities()
-        external
-        view
-        returns (uint256 assets, uint256 liabilities, uint256 ratio);
+    function assetsAndLiabilities() external view returns (uint256 assets, uint256 liabilities, uint256 ratio);
 
-        /**
+    /**
      * @notice The borrow and lend token of the investment
      */
     function assetsAndLiabilities(PriceType)
@@ -272,8 +245,7 @@ interface IOrigamiInvestment is IERC20Metadata, IERC20Permit {
     enum PriceType {
         /// @notice The current spot price of this Oracle
         SPOT_PRICE,
-
-        /// @notice The historic price of this Oracle. 
+        /// @notice The historic price of this Oracle.
         /// It may be a fixed expectation (eg DAI/USD would be fixed to 1)
         /// or use a TWAP or some other moving average, etc.
         HISTORIC_PRICE

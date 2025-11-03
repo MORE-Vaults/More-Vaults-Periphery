@@ -18,12 +18,7 @@ contract UniswapV3Facet is IUniswapV3Facet, BaseFacetInitializer {
     using SafeERC20 for IERC20;
     using Bytes for bytes;
 
-    function INITIALIZABLE_STORAGE_SLOT()
-        internal
-        pure
-        override
-        returns (bytes32)
-    {
+    function INITIALIZABLE_STORAGE_SLOT() internal pure override returns (bytes32) {
         return keccak256("MoreVaults.storage.initializable.UniswapV3Facet");
     }
 
@@ -40,24 +35,23 @@ contract UniswapV3Facet is IUniswapV3Facet, BaseFacetInitializer {
     }
 
     function initialize(bytes calldata) external initializerFacet {
-        MoreVaultsLib.MoreVaultsStorage storage ds = MoreVaultsLib
-            .moreVaultsStorage();
+        MoreVaultsLib.MoreVaultsStorage storage ds = MoreVaultsLib.moreVaultsStorage();
         ds.supportedInterfaces[type(IUniswapV3Facet).interfaceId] = true;
     }
 
     function onFacetRemoval(bool) external {
-        MoreVaultsLib.MoreVaultsStorage storage ds = MoreVaultsLib
-            .moreVaultsStorage();
+        MoreVaultsLib.MoreVaultsStorage storage ds = MoreVaultsLib.moreVaultsStorage();
         ds.supportedInterfaces[type(IUniswapV3Facet).interfaceId] = false;
     }
 
     /**
      * @inheritdoc IUniswapV3Facet
      */
-    function exactInputSingle(
-        address router,
-        ISwapRouter.ExactInputSingleParams memory params
-    ) external payable returns (uint256 amountOut) {
+    function exactInputSingle(address router, ISwapRouter.ExactInputSingleParams memory params)
+        external
+        payable
+        returns (uint256 amountOut)
+    {
         AccessControlLib.validateDiamond(msg.sender);
         MoreVaultsLib.validateAddressWhitelisted(router);
         if (params.recipient != address(this)) {
@@ -73,10 +67,11 @@ contract UniswapV3Facet is IUniswapV3Facet, BaseFacetInitializer {
     /**
      * @inheritdoc IUniswapV3Facet
      */
-    function exactInput(
-        address router,
-        ISwapRouter.ExactInputParams memory params
-    ) external payable returns (uint256 amountOut) {
+    function exactInput(address router, ISwapRouter.ExactInputParams memory params)
+        external
+        payable
+        returns (uint256 amountOut)
+    {
         AccessControlLib.validateDiamond(msg.sender);
         MoreVaultsLib.validateAddressWhitelisted(router);
         if (params.recipient != address(this)) {
@@ -94,10 +89,11 @@ contract UniswapV3Facet is IUniswapV3Facet, BaseFacetInitializer {
     /**
      * @inheritdoc IUniswapV3Facet
      */
-    function exactOutputSingle(
-        address router,
-        ISwapRouter.ExactOutputSingleParams memory params
-    ) external payable returns (uint256 amountIn) {
+    function exactOutputSingle(address router, ISwapRouter.ExactOutputSingleParams memory params)
+        external
+        payable
+        returns (uint256 amountIn)
+    {
         AccessControlLib.validateDiamond(msg.sender);
         MoreVaultsLib.validateAddressWhitelisted(router);
         if (params.recipient != address(this)) {
@@ -113,10 +109,11 @@ contract UniswapV3Facet is IUniswapV3Facet, BaseFacetInitializer {
     /**
      * @inheritdoc IUniswapV3Facet
      */
-    function exactOutput(
-        address router,
-        ISwapRouter.ExactOutputParams memory params
-    ) external payable returns (uint256 amountIn) {
+    function exactOutput(address router, ISwapRouter.ExactOutputParams memory params)
+        external
+        payable
+        returns (uint256 amountIn)
+    {
         AccessControlLib.validateDiamond(msg.sender);
         MoreVaultsLib.validateAddressWhitelisted(router);
         if (params.recipient != address(this)) {
@@ -137,9 +134,7 @@ contract UniswapV3Facet is IUniswapV3Facet, BaseFacetInitializer {
      * @return inputToken The address of the input token
      * @dev Takes first 20 bytes of the path as input token address
      */
-    function _getFirstTokenAddress(
-        bytes memory path
-    ) internal pure returns (address inputToken) {
+    function _getFirstTokenAddress(bytes memory path) internal pure returns (address inputToken) {
         return address(bytes20(path.slice(0, 20)));
     }
 
@@ -148,9 +143,7 @@ contract UniswapV3Facet is IUniswapV3Facet, BaseFacetInitializer {
      * @param path The swap path containing token addresses
      * @return outputToken The address of the output token
      */
-    function _getLastTokenAddress(
-        bytes memory path
-    ) internal pure returns (address outputToken) {
+    function _getLastTokenAddress(bytes memory path) internal pure returns (address outputToken) {
         return address(bytes20(path.slice(path.length - 20, path.length)));
     }
 }

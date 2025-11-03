@@ -14,27 +14,16 @@ interface IMultiRewards {
     }
 
     event RewardAdded(
-        address indexed rewardsToken,
-        address indexed rewardsDistributor,
-        uint256 indexed rewardsDuration
+        address indexed rewardsToken, address indexed rewardsDistributor, uint256 indexed rewardsDuration
     );
     event RewardAmountNotified(address indexed reward, uint256 indexed amount);
     event Staked(address indexed user, uint256 indexed amount);
     event Withdrawn(address indexed user, uint256 indexed amount);
-    event RewardPaid(
-        address indexed user,
-        address indexed rewardsToken,
-        uint256 indexed reward
-    );
-    event RewardsDurationUpdated(
-        address indexed token,
-        uint256 indexed newDuration
-    );
+    event RewardPaid(address indexed user, address indexed rewardsToken, uint256 indexed reward);
+    event RewardsDurationUpdated(address indexed token, uint256 indexed newDuration);
     event Recovered(address indexed token, uint256 indexed amount);
 
-    function rewardData(
-        address _rewardToken
-    )
+    function rewardData(address _rewardToken)
         external
         view
         returns (
@@ -50,21 +39,11 @@ interface IMultiRewards {
 
     function getRewardTokens() external view returns (address[] memory);
 
-    function userRewardPerTokenPaid(
-        address _user,
-        address _rewardToken
-    ) external view returns (uint256 _amount);
+    function userRewardPerTokenPaid(address _user, address _rewardToken) external view returns (uint256 _amount);
 
-    function rewards(
-        address _user,
-        address _rewardToken
-    ) external view returns (uint256 _amount);
+    function rewards(address _user, address _rewardToken) external view returns (uint256 _amount);
 
-    function addReward(
-        address _rewardsToken,
-        address _rewardsDistributor,
-        uint256 _rewardsDuration
-    ) external;
+    function addReward(address _rewardsToken, address _rewardsDistributor, uint256 _rewardsDuration) external;
 
     /* ========== VIEWS ========== */
 
@@ -72,27 +51,15 @@ interface IMultiRewards {
 
     function balanceOf(address account) external view returns (uint256);
 
-    function lastTimeRewardApplicable(
-        address _rewardsToken
-    ) external view returns (uint256);
+    function lastTimeRewardApplicable(address _rewardsToken) external view returns (uint256);
 
-    function rewardPerToken(
-        address _rewardsToken
-    ) external view returns (uint256);
+    function rewardPerToken(address _rewardsToken) external view returns (uint256);
 
-    function earned(
-        address account,
-        address _rewardsToken
-    ) external view returns (uint256);
+    function earned(address account, address _rewardsToken) external view returns (uint256);
 
-    function getRewardForDuration(
-        address _rewardsToken
-    ) external view returns (uint256);
+    function getRewardForDuration(address _rewardsToken) external view returns (uint256);
 
-    function setRewardsDistributor(
-        address _rewardsToken,
-        address _rewardsDistributor
-    ) external;
+    function setRewardsDistributor(address _rewardsToken, address _rewardsDistributor) external;
 
     function stake(uint256 amount) external;
 
@@ -106,8 +73,5 @@ interface IMultiRewards {
 
     function recoverERC20(address tokenAddress, uint256 tokenAmount) external;
 
-    function setRewardsDuration(
-        address _rewardsToken,
-        uint256 _rewardsDuration
-    ) external;
+    function setRewardsDuration(address _rewardsToken, uint256 _rewardsDuration) external;
 }

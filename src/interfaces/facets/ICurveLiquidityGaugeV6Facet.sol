@@ -1,16 +1,14 @@
 // SPDX-License-Identifier: MIT
 pragma solidity 0.8.28;
 
-import {IGenericMoreVaultFacetInitializable} from "More-Vaults-Core/src/interfaces/facets/IGenericMoreVaultFacetInitializable.sol";
+import {IGenericMoreVaultFacetInitializable} from
+    "More-Vaults-Core/src/interfaces/facets/IGenericMoreVaultFacetInitializable.sol";
 
 /// @title ICurveLiquidityGaugeV6Facet
 interface ICurveLiquidityGaugeV6Facet is IGenericMoreVaultFacetInitializable {
     function beforeAccounting() external;
 
-    function accountingCurveLiquidityGaugeV6Facet()
-        external
-        view
-        returns (uint256 sum, bool isPositive);
+    function accountingCurveLiquidityGaugeV6Facet() external view returns (uint256 sum, bool isPositive);
 
     /**
      * @notice deposits lp token into Curve's LiquidityGaugeV6 smart contract

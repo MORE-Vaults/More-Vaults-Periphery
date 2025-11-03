@@ -63,15 +63,6 @@ contract DeployVault is Script {
 	}
 
 	function run() public {
-		uint256 pk = vm.envUint("PRIVATE_KEY");
-		vm.startBroadcast(pk);
-
-		_deployVault();
-
-		vm.stopBroadcast();
-	}
-    
-    function _deployVault() internal {
         config = new DeployVaultConfig();
 
         config.initParamsForVaultCreation(
@@ -90,6 +81,15 @@ contract DeployVault is Script {
 
         config.initMinter(vm.envAddress("CURVE_MINTER"));
 
+		uint256 pk = vm.envUint("PRIVATE_KEY");
+		vm.startBroadcast(pk);
+
+		_deployVault();
+
+		vm.stopBroadcast();
+	}
+    
+    function _deployVault() internal {
         facetAddresses.diamondLoupe = vm.envAddress("DIAMOND_LOUPE_FACET");
         facetAddresses.accessControl = vm.envAddress("ACCESS_CONTROL_FACET");
         facetAddresses.configuration = vm.envAddress("CONFIGURATION_FACET");

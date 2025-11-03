@@ -1,12 +1,11 @@
 // SPDX-License-Identifier: MIT
 pragma solidity 0.8.28;
 
-import {IGenericMoreVaultFacetInitializable} from "More-Vaults-Core/src/interfaces/facets/IGenericMoreVaultFacetInitializable.sol";
+import {IGenericMoreVaultFacetInitializable} from
+    "More-Vaults-Core/src/interfaces/facets/IGenericMoreVaultFacetInitializable.sol";
 
 interface IMultiRewardsFacet is IGenericMoreVaultFacetInitializable {
-    function accountingMultiRewardsFacet()
-        external
-        returns (uint256 sum, bool isPositive);
+    function accountingMultiRewardsFacet() external returns (uint256 sum, bool isPositive);
 
     /**
      * @notice function that stakes tokens in the MultiRewards smart contract

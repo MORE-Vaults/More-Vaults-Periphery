@@ -7,25 +7,13 @@ interface ICurvePool {
 
     function get_virtual_price() external view returns (uint256);
 
-    function remove_liquidity(
-        uint256 amount,
-        uint256[2] memory amounts
-    ) external;
+    function remove_liquidity(uint256 amount, uint256[2] memory amounts) external;
 
-    function remove_liquidity(
-        uint256 amount,
-        uint256[3] memory amounts
-    ) external;
+    function remove_liquidity(uint256 amount, uint256[3] memory amounts) external;
 
-    function remove_liquidity(
-        uint256 amount,
-        uint256[4] memory amounts
-    ) external;
+    function remove_liquidity(uint256 amount, uint256[4] memory amounts) external;
 
-    function remove_liquidity(
-        uint256 amount,
-        uint256[5] memory amounts
-    ) external;
+    function remove_liquidity(uint256 amount, uint256[5] memory amounts) external;
 
     function balances(uint256 i) external view returns (uint256);
 
