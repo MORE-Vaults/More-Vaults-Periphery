@@ -1,0 +1,22 @@
+[profile.default]
+src = "src"
+out = "out"
+libs = ["lib"]
+solc = "0.8.28"
+viaIR = true
+fs_permissions = [{ access = "read-write", path = "./"}]
+allow_internal_expect_revert = true
+optimizer = true
+optimizer_runs = 3000
+
+remappings = [
+    "@More-Vaults-Core/=lib/More-Vaults-Core/",
+    "@aave-v3-core/contracts/=lib/aave-v3-core/contracts/",
+    "@openzeppelin/contracts/=lib/More-Vaults-Core/lib/openzeppelin-contracts/contracts/",
+    "@solady/src/=lib/More-Vaults-Core/lib/solady/src/",
+]
+
+no_match_test = "test_skip"
+
+[lint]
+exclude_lints = ["pascal-case-struct","mixed-case-function","mixed-case-variable","screaming-snake-case-const","screaming-snake-case-immutable","asm-keccak256","erc20-unchecked-transfer"]

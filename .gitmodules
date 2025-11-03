@@ -1,0 +1,10 @@
+[submodule "lib/forge-std"]
+	path = lib/forge-std
+	url = https://github.com/foundry-rs/forge-std
+[submodule "lib/More-Vaults-Core"]
+	path = lib/More-Vaults-Core
+	url = https://github.com/MORE-Vaults/More-Vaults-Core
+	branch = scripts-for-tests
+[submodule "lib/aave-v3-core"]
+	path = lib/aave-v3-core
+	url = https://github.com/aave/aave-v3-core
