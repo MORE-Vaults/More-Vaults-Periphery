@@ -426,6 +426,7 @@ contract DeployVaultConfig {
         return cuts;
     }    
 
+    // returns cuts for all existing facets beside CurveLiquidityGaugeV6Facet
     function getAllCuts(
         FacetAddresses memory facetAddresses
     ) external view returns (IDiamondCut.FacetCut[] memory) {
@@ -736,19 +737,6 @@ contract DeployVaultConfig {
         );
         bytes memory initDataCurveFacet = abi.encode(facetAddresses.curve, facetSelectorCurveFacet);
 
-        // selectors for CurveLiquidityGaugeV6Facet
-        bytes4[] memory functionSelectorsCurveLiquidityGaugeV6Facet = new bytes4[](5);
-        functionSelectorsCurveLiquidityGaugeV6Facet[0] = ICurveLiquidityGaugeV6Facet.accountingCurveLiquidityGaugeV6Facet.selector;
-        functionSelectorsCurveLiquidityGaugeV6Facet[1] = ICurveLiquidityGaugeV6Facet.depositCurveGaugeV6.selector;
-        functionSelectorsCurveLiquidityGaugeV6Facet[2] = ICurveLiquidityGaugeV6Facet.withdrawCurveGaugeV6.selector;
-        functionSelectorsCurveLiquidityGaugeV6Facet[3] = ICurveLiquidityGaugeV6Facet.claimRewardsCurveGaugeV6.selector;
-        functionSelectorsCurveLiquidityGaugeV6Facet[4] = ICurveLiquidityGaugeV6Facet.mintCRV.selector;
-
-        bytes32 facetSelectorCurveLiquidityGaugeV6Facet = bytes4(
-            keccak256(abi.encodePacked("accountingCurveLiquidityGaugeV6Facet()"))
-        );
-        bytes memory initDataCurveLiquidityGaugeV6Facet = abi.encode(facetAddresses.curveLiquidityGaugeV6, minter, facetSelectorCurveLiquidityGaugeV6Facet);
-
         // selectors for MultiRewardsFacet
         bytes4[] memory functionSelectorsMultiRewardsFacet = new bytes4[](5);
         functionSelectorsMultiRewardsFacet[0] = IMultiRewardsFacet.accountingMultiRewardsFacet.selector;
@@ -791,7 +779,7 @@ contract DeployVaultConfig {
         );
         bytes memory initDataUniswapV3Facet = abi.encode(facetSelectorUniswapV3Facet);
 
-        IDiamondCut.FacetCut[] memory cuts = new IDiamondCut.FacetCut[](14);
+        IDiamondCut.FacetCut[] memory cuts = new IDiamondCut.FacetCut[](13);
         cuts[0] = IDiamondCut.FacetCut({
             facetAddress: facetAddresses.diamondLoupe,
             action: IDiamondCut.FacetCutAction.Add,
@@ -853,24 +841,18 @@ contract DeployVaultConfig {
             initData: initDataCurveFacet
         });
         cuts[10] = IDiamondCut.FacetCut({
-            facetAddress: facetAddresses.curveLiquidityGaugeV6,
-            action: IDiamondCut.FacetCutAction.Add,
-            functionSelectors: functionSelectorsCurveLiquidityGaugeV6Facet,
-            initData: initDataCurveLiquidityGaugeV6Facet
-        });
-        cuts[11] = IDiamondCut.FacetCut({
             facetAddress: facetAddresses.multiRewards,
             action: IDiamondCut.FacetCutAction.Add,
             functionSelectors: functionSelectorsMultiRewardsFacet,
             initData: initDataMultiRewardsFacet
         });
-        cuts[12] = IDiamondCut.FacetCut({
+        cuts[11] = IDiamondCut.FacetCut({
             facetAddress: facetAddresses.moreLeverage,
             action: IDiamondCut.FacetCutAction.Add,
             functionSelectors: functionSelectorsMoreLeverageFacet,
             initData: initDataMoreLeverageFacet
         });
-        cuts[13] = IDiamondCut.FacetCut({
+        cuts[12] = IDiamondCut.FacetCut({
             facetAddress: facetAddresses.uniswapV3,
             action: IDiamondCut.FacetCutAction.Add,
             functionSelectors: functionSelectorsUniswapV3Facet,

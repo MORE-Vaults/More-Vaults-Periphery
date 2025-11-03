@@ -100,14 +100,13 @@ contract DeployVault is Script {
         facetAddresses.bridge = vm.envAddress("BRIDGE_FACET");
         facetAddresses.aaveV3 = vm.envAddress("AAVE_V3_FACET");
         facetAddresses.curve = vm.envAddress("CURVE_FACET");
-        facetAddresses.curveLiquidityGaugeV6 = vm.envAddress("CURVE_GAUGE_V6_FACET");
         facetAddresses.multiRewards = vm.envAddress("MULTI_REWARDS_FACET");
         facetAddresses.moreLeverage = vm.envAddress("MORE_LEVERAGE_FACET");
         facetAddresses.uniswapV3 = vm.envAddress("UNISWAP_V3_FACET");
         
         bytes32 salt = vm.envBytes32("SALT");
 
-        IDiamondCut.FacetCut[] memory cuts = config.getCuts(facetAddresses);
+        IDiamondCut.FacetCut[] memory cuts = config.getAllCuts(facetAddresses);
 
         // Deploy vault
         bytes memory accessControlFacetInitData = abi.encode(
