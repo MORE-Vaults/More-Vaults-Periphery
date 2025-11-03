@@ -4,8 +4,9 @@ pragma solidity ^0.8.28;
 import {Test} from "forge-std/Test.sol";
 import {MoreLeverageFacet} from "../../../src/facets/MoreLeverageFacet.sol";
 import {IOrigamiInvestment} from "../../../src/interfaces/Origami/IOrigamiInvestment.sol";
-import {IOrigamiLovTokenFlashAndBorrowManager} from
-    "../../../src/interfaces/Origami/IOrigamiLovTokenFlashAndBorrowManager.sol";
+import {
+    IOrigamiLovTokenFlashAndBorrowManager
+} from "../../../src/interfaces/Origami/IOrigamiLovTokenFlashAndBorrowManager.sol";
 import {IERC20} from "@openzeppelin/contracts/interfaces/IERC20.sol";
 import {BaseFacetInitializer} from "@More-Vaults-Core/src/facets/BaseFacetInitializer.sol";
 import {AccessControlLib} from "@More-Vaults-Core/src/libraries/AccessControlLib.sol";
@@ -384,15 +385,16 @@ contract MoreLeverageFacetTest is Test {
         // Set up as curator
         vm.prank(facet);
 
-        MoreLeverageFacet(facet).rebalanceUp(
-            manager,
-            FLASH_LOAN_AMOUNT,
-            COLLATERAL_TO_WITHDRAW,
-            swapData,
-            REPAY_SURPLUS_THRESHOLD,
-            MIN_NEW_AL,
-            MAX_NEW_AL
-        );
+        MoreLeverageFacet(facet)
+            .rebalanceUp(
+                manager,
+                FLASH_LOAN_AMOUNT,
+                COLLATERAL_TO_WITHDRAW,
+                swapData,
+                REPAY_SURPLUS_THRESHOLD,
+                MIN_NEW_AL,
+                MAX_NEW_AL
+            );
     }
 
     function test_forceRebalanceUp_ShouldCallForceRebalanceUp() public {
@@ -418,15 +420,16 @@ contract MoreLeverageFacetTest is Test {
         // Set up as curator
         vm.prank(facet);
 
-        MoreLeverageFacet(facet).forceRebalanceUp(
-            manager,
-            FLASH_LOAN_AMOUNT,
-            COLLATERAL_TO_WITHDRAW,
-            swapData,
-            REPAY_SURPLUS_THRESHOLD,
-            MIN_NEW_AL,
-            MAX_NEW_AL
-        );
+        MoreLeverageFacet(facet)
+            .forceRebalanceUp(
+                manager,
+                FLASH_LOAN_AMOUNT,
+                COLLATERAL_TO_WITHDRAW,
+                swapData,
+                REPAY_SURPLUS_THRESHOLD,
+                MIN_NEW_AL,
+                MAX_NEW_AL
+            );
     }
 
     function test_rebalanceDown_ShouldCallRebalanceDown() public {
@@ -451,9 +454,8 @@ contract MoreLeverageFacetTest is Test {
         // Set up as curator
         vm.prank(facet);
 
-        MoreLeverageFacet(facet).rebalanceDown(
-            manager, FLASH_LOAN_AMOUNT, MIN_EXPECTED_RESERVE_TOKEN, swapData, MIN_NEW_AL, MAX_NEW_AL
-        );
+        MoreLeverageFacet(facet)
+            .rebalanceDown(manager, FLASH_LOAN_AMOUNT, MIN_EXPECTED_RESERVE_TOKEN, swapData, MIN_NEW_AL, MAX_NEW_AL);
     }
 
     function test_forceRebalanceDown_ShouldCallForceRebalanceDown() public {
@@ -478,8 +480,9 @@ contract MoreLeverageFacetTest is Test {
         // Set up as curator
         vm.prank(facet);
 
-        MoreLeverageFacet(facet).forceRebalanceDown(
-            manager, FLASH_LOAN_AMOUNT, MIN_EXPECTED_RESERVE_TOKEN, swapData, MIN_NEW_AL, MAX_NEW_AL
-        );
+        MoreLeverageFacet(facet)
+            .forceRebalanceDown(
+                manager, FLASH_LOAN_AMOUNT, MIN_EXPECTED_RESERVE_TOKEN, swapData, MIN_NEW_AL, MAX_NEW_AL
+            );
     }
 }

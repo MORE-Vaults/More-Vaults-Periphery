@@ -52,7 +52,9 @@ contract CurveLiquidityGaugeV6FacetTest is Test {
         assertEq(facets.length, 1, "Facets for accounting length should be equal to 1");
         assertEq(facets[0], facetSelector, "Facet stored should be equal to facet address");
         assertEq(
-            MoreVaultsStorageHelper.getSupportedInterface(address(facet), type(ICurveLiquidityGaugeV6Facet).interfaceId),
+            MoreVaultsStorageHelper.getSupportedInterface(
+                address(facet), type(ICurveLiquidityGaugeV6Facet).interfaceId
+            ),
             true,
             "Supported interfaces should be set"
         );

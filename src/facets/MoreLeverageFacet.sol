@@ -83,9 +83,8 @@ contract MoreLeverageFacet is BaseFacetInitializer, IMoreLeverageFacet {
             uint256 aankrFlowBalance = IERC20(ankrFlow).balanceOf(borrowLend);
             uint256 wflowBalance = IERC20(WFLOW).balanceOf(borrowLend);
 
-            uint256 price = IOrigamiInvestment(oracle).latestPrice(
-                IOrigamiInvestment.PriceType.SPOT_PRICE, IOrigamiInvestment.Rounding.ROUND_DOWN
-            );
+            uint256 price = IOrigamiInvestment(oracle)
+                .latestPrice(IOrigamiInvestment.PriceType.SPOT_PRICE, IOrigamiInvestment.Rounding.ROUND_DOWN);
 
             uint256 morigamiNAV = suppliedBalance.mulDiv(1e18, price) - debtBalance;
 
@@ -173,15 +172,15 @@ contract MoreLeverageFacet is BaseFacetInitializer, IMoreLeverageFacet {
     ) external {
         AccessControlLib.validateDiamond(msg.sender);
         MoreVaultsLib.validateAddressWhitelisted(manager);
-        IOrigamiLovTokenFlashAndBorrowManager.RebalanceUpParams memory params = IOrigamiLovTokenFlashAndBorrowManager
-            .RebalanceUpParams({
-            flashLoanAmount: flashLoanAmount,
-            collateralToWithdraw: collateralToWithdraw,
-            swapData: swapData,
-            repaySurplusThreshold: repaySurplusThreshold,
-            minNewAL: minNewAL,
-            maxNewAL: maxNewAL
-        });
+        IOrigamiLovTokenFlashAndBorrowManager.RebalanceUpParams memory params =
+            IOrigamiLovTokenFlashAndBorrowManager.RebalanceUpParams({
+                flashLoanAmount: flashLoanAmount,
+                collateralToWithdraw: collateralToWithdraw,
+                swapData: swapData,
+                repaySurplusThreshold: repaySurplusThreshold,
+                minNewAL: minNewAL,
+                maxNewAL: maxNewAL
+            });
         IOrigamiLovTokenFlashAndBorrowManager(manager).rebalanceUp(params);
     }
 
@@ -199,15 +198,15 @@ contract MoreLeverageFacet is BaseFacetInitializer, IMoreLeverageFacet {
     ) external {
         AccessControlLib.validateDiamond(msg.sender);
         MoreVaultsLib.validateAddressWhitelisted(manager);
-        IOrigamiLovTokenFlashAndBorrowManager.RebalanceUpParams memory params = IOrigamiLovTokenFlashAndBorrowManager
-            .RebalanceUpParams({
-            flashLoanAmount: flashLoanAmount,
-            collateralToWithdraw: collateralToWithdraw,
-            swapData: swapData,
-            repaySurplusThreshold: repaySurplusThreshold,
-            minNewAL: minNewAL,
-            maxNewAL: maxNewAL
-        });
+        IOrigamiLovTokenFlashAndBorrowManager.RebalanceUpParams memory params =
+            IOrigamiLovTokenFlashAndBorrowManager.RebalanceUpParams({
+                flashLoanAmount: flashLoanAmount,
+                collateralToWithdraw: collateralToWithdraw,
+                swapData: swapData,
+                repaySurplusThreshold: repaySurplusThreshold,
+                minNewAL: minNewAL,
+                maxNewAL: maxNewAL
+            });
         IOrigamiLovTokenFlashAndBorrowManager(manager).forceRebalanceUp(params);
     }
 
@@ -224,14 +223,14 @@ contract MoreLeverageFacet is BaseFacetInitializer, IMoreLeverageFacet {
     ) external {
         AccessControlLib.validateDiamond(msg.sender);
         MoreVaultsLib.validateAddressWhitelisted(manager);
-        IOrigamiLovTokenFlashAndBorrowManager.RebalanceDownParams memory params = IOrigamiLovTokenFlashAndBorrowManager
-            .RebalanceDownParams({
-            flashLoanAmount: flashLoanAmount,
-            minExpectedReserveToken: minExpectedReserveToken,
-            swapData: swapData,
-            minNewAL: minNewAL,
-            maxNewAL: maxNewAL
-        });
+        IOrigamiLovTokenFlashAndBorrowManager.RebalanceDownParams memory params =
+            IOrigamiLovTokenFlashAndBorrowManager.RebalanceDownParams({
+                flashLoanAmount: flashLoanAmount,
+                minExpectedReserveToken: minExpectedReserveToken,
+                swapData: swapData,
+                minNewAL: minNewAL,
+                maxNewAL: maxNewAL
+            });
         IOrigamiLovTokenFlashAndBorrowManager(manager).rebalanceDown(params);
     }
 
@@ -248,14 +247,14 @@ contract MoreLeverageFacet is BaseFacetInitializer, IMoreLeverageFacet {
     ) external {
         AccessControlLib.validateDiamond(msg.sender);
         MoreVaultsLib.validateAddressWhitelisted(manager);
-        IOrigamiLovTokenFlashAndBorrowManager.RebalanceDownParams memory params = IOrigamiLovTokenFlashAndBorrowManager
-            .RebalanceDownParams({
-            flashLoanAmount: flashLoanAmount,
-            minExpectedReserveToken: minExpectedReserveToken,
-            swapData: swapData,
-            minNewAL: minNewAL,
-            maxNewAL: maxNewAL
-        });
+        IOrigamiLovTokenFlashAndBorrowManager.RebalanceDownParams memory params =
+            IOrigamiLovTokenFlashAndBorrowManager.RebalanceDownParams({
+                flashLoanAmount: flashLoanAmount,
+                minExpectedReserveToken: minExpectedReserveToken,
+                swapData: swapData,
+                minNewAL: minNewAL,
+                maxNewAL: maxNewAL
+            });
         IOrigamiLovTokenFlashAndBorrowManager(manager).forceRebalanceDown(params);
     }
 

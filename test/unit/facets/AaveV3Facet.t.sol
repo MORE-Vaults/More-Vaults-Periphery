@@ -543,9 +543,8 @@ contract AaveV3FacetTest is Test {
 
         vm.prank(facet);
         vm.expectRevert(abi.encodeWithSelector(IAaveV3Facet.UnsupportedAsset.selector, assets[0]));
-        AaveV3Facet(facet).flashLoan(
-            pool, address(facet), assets, amounts, interestRateModes, address(facet), params, 0
-        );
+        AaveV3Facet(facet)
+            .flashLoan(pool, address(facet), assets, amounts, interestRateModes, address(facet), params, 0);
     }
 
     function test_flashLoanSimple_ShouldCallPool() public {

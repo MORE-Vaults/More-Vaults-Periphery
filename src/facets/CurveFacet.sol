@@ -182,10 +182,11 @@ contract CurveFacet is ICurveFacet, BaseFacetInitializer {
 
                 uint256 withdrawMin;
                 for (uint256 j = 0; j < poolLength;) {
-                    uint256 value = ICurvePool(lpToken).calc_withdraw_one_coin(
-                        1e18, // 1 LP
-                        j
-                    );
+                    uint256 value = ICurvePool(lpToken)
+                        .calc_withdraw_one_coin(
+                            1e18, // 1 LP
+                            j
+                        );
                     if (withdrawMin == 0 || value < withdrawMin) {
                         withdrawMin = value;
                     }

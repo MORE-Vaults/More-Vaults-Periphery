@@ -2,8 +2,9 @@
 pragma solidity 0.8.28;
 
 import {IOrigamiInvestment} from "../Origami/IOrigamiInvestment.sol";
-import {IGenericMoreVaultFacetInitializable} from
-    "More-Vaults-Core/src/interfaces/facets/IGenericMoreVaultFacetInitializable.sol";
+import {
+    IGenericMoreVaultFacetInitializable
+} from "More-Vaults-Core/src/interfaces/facets/IGenericMoreVaultFacetInitializable.sol";
 
 interface IMoreLeverageFacet is IGenericMoreVaultFacetInitializable {
     error UnsupportedAsset(address);

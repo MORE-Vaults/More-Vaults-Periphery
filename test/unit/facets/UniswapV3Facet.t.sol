@@ -92,11 +92,7 @@ contract UniswapV3FacetTest is Test {
         });
 
         ISwapRouter.ExactInputParams memory exactInputParams = ISwapRouter.ExactInputParams({
-            path: path,
-            recipient: recipient,
-            deadline: deadline,
-            amountIn: amountIn,
-            amountOutMinimum: amountOutMin
+            path: path, recipient: recipient, deadline: deadline, amountIn: amountIn, amountOutMinimum: amountOutMin
         });
 
         ISwapRouter.ExactOutputSingleParams memory exactOutputSingleParams = ISwapRouter.ExactOutputSingleParams({
@@ -111,11 +107,7 @@ contract UniswapV3FacetTest is Test {
         });
 
         ISwapRouter.ExactOutputParams memory exactOutputParams = ISwapRouter.ExactOutputParams({
-            path: path,
-            recipient: recipient,
-            deadline: deadline,
-            amountOut: amountOut,
-            amountInMaximum: amountInMax
+            path: path, recipient: recipient, deadline: deadline, amountOut: amountOut, amountInMaximum: amountInMax
         });
 
         vm.expectRevert(AccessControlLib.UnauthorizedAccess.selector);
@@ -145,11 +137,7 @@ contract UniswapV3FacetTest is Test {
         });
 
         ISwapRouter.ExactInputParams memory exactInputParams = ISwapRouter.ExactInputParams({
-            path: path,
-            recipient: recipient,
-            deadline: deadline,
-            amountIn: amountIn,
-            amountOutMinimum: amountOutMin
+            path: path, recipient: recipient, deadline: deadline, amountIn: amountIn, amountOutMinimum: amountOutMin
         });
 
         ISwapRouter.ExactOutputSingleParams memory exactOutputSingleParams = ISwapRouter.ExactOutputSingleParams({
@@ -164,11 +152,7 @@ contract UniswapV3FacetTest is Test {
         });
 
         ISwapRouter.ExactOutputParams memory exactOutputParams = ISwapRouter.ExactOutputParams({
-            path: path,
-            recipient: recipient,
-            deadline: deadline,
-            amountOut: amountOut,
-            amountInMaximum: amountInMax
+            path: path, recipient: recipient, deadline: deadline, amountOut: amountOut, amountInMaximum: amountInMax
         });
 
         vm.mockCall(
@@ -261,11 +245,7 @@ contract UniswapV3FacetTest is Test {
         path = abi.encodePacked(token2, fee, token1);
         // Prepare swap parameters
         ISwapRouter.ExactOutputParams memory exactOutputParams = ISwapRouter.ExactOutputParams({
-            path: path,
-            recipient: recipient,
-            deadline: deadline,
-            amountOut: amountOut,
-            amountInMaximum: amountInMax
+            path: path, recipient: recipient, deadline: deadline, amountOut: amountOut, amountInMaximum: amountInMax
         });
 
         // Mock swap contract calls
@@ -394,11 +374,7 @@ contract UniswapV3FacetTest is Test {
 
         // Prepare swap parameters
         ISwapRouter.ExactInputParams memory exactInputParams = ISwapRouter.ExactInputParams({
-            path: path,
-            recipient: recipient,
-            deadline: deadline,
-            amountIn: amountIn,
-            amountOutMinimum: amountOutMin
+            path: path, recipient: recipient, deadline: deadline, amountIn: amountIn, amountOutMinimum: amountOutMin
         });
 
         // Mock swap contract calls

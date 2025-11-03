@@ -173,9 +173,7 @@ interface IOrigamiInvestment is IERC20Metadata, IERC20Permit {
      * @param recipient The receiving address of the `toToken`
      * @return toTokenAmount The number of `toToken` tokens received upon selling the Origami investment tokens.
      */
-    function exitToToken(ExitQuoteData calldata quoteData, address recipient)
-        external
-        returns (uint256 toTokenAmount);
+    function exitToToken(ExitQuoteData calldata quoteData, address recipient) external returns (uint256 toTokenAmount);
 
     /**
      * @notice Sell this Origami investment to native ETH/AVAX.
@@ -232,10 +230,7 @@ interface IOrigamiInvestment is IERC20Metadata, IERC20Permit {
     /**
      * @notice The borrow and lend token of the investment
      */
-    function assetsAndLiabilities(PriceType)
-        external
-        view
-        returns (uint256 assets, uint256 liabilities, uint256 ratio);
+    function assetsAndLiabilities(PriceType) external view returns (uint256 assets, uint256 liabilities, uint256 ratio);
 
     enum Rounding {
         ROUND_DOWN,

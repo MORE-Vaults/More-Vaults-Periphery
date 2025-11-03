@@ -2,8 +2,9 @@
 pragma solidity 0.8.28;
 
 import {ISwapRouter} from "../Uniswap/v3/ISwapRouter.sol";
-import {IGenericMoreVaultFacetInitializable} from
-    "More-Vaults-Core/src/interfaces/facets/IGenericMoreVaultFacetInitializable.sol";
+import {
+    IGenericMoreVaultFacetInitializable
+} from "More-Vaults-Core/src/interfaces/facets/IGenericMoreVaultFacetInitializable.sol";
 
 /// @title IUniswapV3Facet
 /// @notice Interface for interacting with UniswapV3 DEX through a facet

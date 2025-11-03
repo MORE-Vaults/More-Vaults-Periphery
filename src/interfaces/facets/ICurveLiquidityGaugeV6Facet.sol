@@ -1,8 +1,9 @@
 // SPDX-License-Identifier: MIT
 pragma solidity 0.8.28;
 
-import {IGenericMoreVaultFacetInitializable} from
-    "More-Vaults-Core/src/interfaces/facets/IGenericMoreVaultFacetInitializable.sol";
+import {
+    IGenericMoreVaultFacetInitializable
+} from "More-Vaults-Core/src/interfaces/facets/IGenericMoreVaultFacetInitializable.sol";
 
 /// @title ICurveLiquidityGaugeV6Facet
 interface ICurveLiquidityGaugeV6Facet is IGenericMoreVaultFacetInitializable {
